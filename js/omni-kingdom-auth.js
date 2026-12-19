@@ -147,7 +147,7 @@
   function verify(token) {
     return fetch(VERIFY_URL, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+      headers: { 'Content-Type': 'text/plain', 'Accept': 'application/json' },
       credentials: 'omit',
       mode: 'cors',
       cache: 'no-store',

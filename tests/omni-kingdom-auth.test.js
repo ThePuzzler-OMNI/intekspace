@@ -553,6 +553,8 @@ test('handoff token verifies, stores a 14-day display session, and leaves the ha
     fetch(_url, opts) {
       assert.equal(opts.method, 'POST');
       assert.equal(opts.credentials, 'omit');
+      assert.equal(opts.headers['Content-Type'], 'text/plain');
+      assert.equal(opts.headers['Accept'], 'application/json');
       assert.deepEqual(JSON.parse(opts.body), { token: 'abc+def/g==' });
       return Promise.resolve({
         ok: true,
@@ -694,13 +696,27 @@ test('every html page loads kingdom auth, and /forge/mirror is served here', () 
   const vercel = JSON.parse(fs.readFileSync(path.join(root, 'vercel.json'), 'utf8'));
   const rewrite = (vercel.rewrites || []).find((r) => r.source === '/forge/mirror');
   assert.equal(rewrite.destination, '/forge/mirror.html');
+  const cspBlocks = [];
   for (const block of vercel.headers || []) {
     for (const header of block.headers || []) {
       if (!/content-security-policy/i.test(header.key)) continue;
+      cspBlocks.push({ source: block.source, value: header.value });
       assert.match(header.value, /onemissionnetworkandinstitute\.org/);
       if (/connect-src/i.test(header.value)) {
         assert.match(header.value, /connect-src[^;]*onemissionnetworkandinstitute\.org/);
       }
     }
   }
+  assert.equal(cspBlocks.length, 1);
+  assert.equal(cspBlocks[0].source, '/(.*)');
+  assert.match(cspBlocks[0].value, /script-src[^;]*cdn\.jsdelivr\.net/);
+  assert.match(cspBlocks[0].value, /script-src[^;]*cdn\.tailwindcss\.com/);
+  assert.match(cspBlocks[0].value, /style-src[^;]*fonts\.googleapis\.com/);
+  assert.match(cspBlocks[0].value, /font-src[^;]*fonts\.gstatic\.com/);
+  assert.match(cspBlocks[0].value, /connect-src[^;]*stats\.g\.doubleclick\.net/);
+});
+
+test('handoff verify uses a CORS-simple text/plain JSON body', () => {
+  assert.match(scriptSource, /Content-Type': 'text\/plain'/);
+  assert.doesNotMatch(scriptSource, /Content-Type': 'application\/json'/);
 });
