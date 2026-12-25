@@ -113,13 +113,13 @@
  .stage-view {
  position: relative;
  flex: 1;
- min-height: 840px;
+ min-height: 520px;
  }
  #c3d {
  display: block;
  width: 100%;
  height: 100%;
- min-height: 840px;
+ min-height: 520px;
  touch-action: none;
  cursor: grab;
  }
@@ -168,9 +168,10 @@
  }
  .scene-label.layer { font-size: 13.5px; font-weight: 800; letter-spacing: 0.03em; }
  .scene-label.sin { font-size: 13px; font-weight: 750; }
- .scene-label.point { font-size: 12px; font-weight: 650; }
+ .scene-label.point { font-size: 13px; font-weight: 650; }
  .scene-label.apathy { font-size: 12px; font-weight: 750; }
- .scene-label.far { opacity: 0.84; }
+ .scene-label.far { font-size: 12px; }
+ .scene-label.layer.column { font-size: 13px; font-weight: 800; }
  .scene-label.emph {
  font-weight: 800;
  text-shadow:
@@ -271,7 +272,7 @@
  footer .truce { color: var(--ink); }
  @media (max-width: 640px) {
  h1 { font-size: 1.02rem; }
- .stage, #c3d { min-height: 320px; }
+ .stage, #c3d { min-height: 240px; }
  .row label { min-width: 4.2rem; font-size: 0.72rem; }
  }
  @media (orientation: landscape) and (max-height: 520px) {
@@ -410,7 +411,7 @@
  }
  #webglFallback.show { display: block; }
  @media (max-width: 640px) {
- .stage-view, #c3d { min-height: 620px; }
+ .stage-view, #c3d { min-height: 240px; }
  .layer-list button { font-size: 0.92rem; }
  .scene-label, .scene-label.point, .scene-label.apathy, .scene-label.sin { font-size: 12px; }
  .scene-label.layer { font-size: 12.5px; }
@@ -830,6 +831,7 @@ const octaveDots = [];
 const yourApathyDots = [];
 let stackBeamLow = null;
 let stackBeamHigh = null;
+let stackAxis = null;
 let lastLeanKey = "";
 const RIM = 0xc45c5c;
 const COL_A = 0x5b9fd4;
@@ -1319,28 +1321,48 @@ function layoutSceneLabels(force) {
  let dy = 0;
  if (item.center) {
  const c = projectPoint(item.center, rect);
- far = p.y < c.y - 1;
  dx = p.x - c.x;
  dy = p.y - c.y;
  const len = Math.hypot(dx, dy) || 1;
  dx /= len; dy /= len;
  }
+ let depth = 0;
+ if (item.center) {
+  const pointDist = item.world.distanceTo(camera.position);
+  const centerDist = item.center.distanceTo(camera.position);
+  const span = Math.max(0.28, item.center.distanceTo(item.world) * 0.9);
+  depth = Math.max(0, Math.min(1, (pointDist - centerDist) / span));
+  far = depth > 0.28;
+ }
+ const fade = item.kind === "point" || item.kind === "sin" || item.kind === "apathy" ? depth : 0;
+ node.el.style.opacity = String(Math.max(0.62, 1 - fade * 0.38));
+ node.el.style.fontSize = Math.max(12, item.kind === "point" ? 13 - fade : (item.kind === "layer" ? 13 : 12)) + "px";
+ node.w = Math.ceil(node.el.offsetWidth || w);
+ node.h = Math.max(14, Math.ceil(node.el.offsetHeight || h));
  if (far) node.el.classList.add("far");
- return { item, node, p, w, h, dx, dy, far };
+ node.el.dataset.far = far ? "1" : "0";
+ return { item, node, p, w: node.w, h: node.h, dx, dy, far, fade };
  });
  const boxes = measured.map((m) => {
  const gap = m.item.kind === "layer" ? 28 : m.item.kind === "sin" ? 16 : m.item.kind === "apathy" ? 11 : (m.item.layer === "thirteen" ? 28 : m.item.layer === "eight" ? 20 : 16);
  let cx = m.p.x + m.dx * (gap + m.w * 0.55);
  let cy = m.p.y + m.dy * (gap + m.h * 0.55);
  if (m.item.kind === "layer" && m.item.layer === "god") { cx = m.p.x; cy = m.p.y - 18; }
- else if (m.item.kind === "layer" && m.item.layer === "child") { cx = m.p.x + 36; cy = m.p.y + 2; }
+ else if (m.item.kind === "layer" && m.item.layer === "child") { cx = m.p.x + 42; cy = m.p.y - 8; }
+ else if (m.item.kind === "layer" && m.item.layer === "two") { cx = m.p.x + 58; cy = m.p.y - 16; }
+ else if (m.item.kind === "layer" && ["three", "five", "eight", "thirteen", "base"].indexOf(m.item.layer) >= 0) {
+ cx = rect.width - 28 - m.w / 2;
+ cy = m.p.y;
+ m.column = true;
+ }
  else if (m.item.kind === "layer") {
  const side = m.item.side || (m.p.x >= rect.width / 2 ? 1 : -1);
  cx = m.p.x + side * (22 + m.w * 0.55);
  cy = m.p.y;
- } else if (m.far && m.item.kind !== "layer") {
- cy = m.p.y - (16 + m.h * 0.5);
- cx = m.p.x + m.dx * 10;
+ } else if (m.item.kind === "sin" || m.item.kind === "apathy" || m.item.kind === "point") {
+   const reach = (m.item.kind === "sin" && rect.width >= 520 ? 26 : (m.far ? (rect.width < 520 ? 14 : 28) : 16)) + Math.max(m.w, m.h) * (rect.width < 520 ? 0.32 : 0.5);
+  cx = m.p.x + m.dx * reach;
+  cy = m.p.y + m.dy * reach;
  }
  return clampBox({ x: cx - m.w / 2, y: cy - m.h / 2, w: m.w, h: m.h, m });
  });
@@ -1413,7 +1435,184 @@ function layoutSceneLabels(force) {
  clampBox(box);
  }
  });
- separate(8, 3);
+ boxes.forEach((box) => {
+  const m = box.m;
+  if (!m.far || !m.item.center || m.item.kind === "layer") return;
+  const c = projectPoint(m.item.center, rect);
+  const pointDist = Math.hypot(m.p.x - c.x, m.p.y - c.y);
+  const cx = box.x + box.w / 2, cy = box.y + box.h / 2;
+  const labelDist = Math.hypot(cx - c.x, cy - c.y);
+  const need = pointDist + Math.max(26, Math.max(m.w, m.h) * 0.42);
+  if (labelDist < need) {
+   const scale = need / Math.max(1, labelDist);
+   box.x = c.x + (cx - c.x) * scale - box.w / 2;
+   box.y = c.y + (cy - c.y) * scale - box.h / 2;
+   clampBox(box);
+  }
+ });
+ separate(24, 3.2);
+ const column = boxes.filter((box) => box.m && box.m.column).sort((a, b) => a.y - b.y);
+ column.forEach((box, idx) => {
+  box.x = rect.width - box.w - 28;
+  if (idx > 0 && box.y < column[idx - 1].y + column[idx - 1].h + 4) box.y = column[idx - 1].y + column[idx - 1].h + 4;
+  clampBox(box);
+ });
+ separate(10, 2.6);
+ column.forEach((box) => { box.x = rect.width - box.w - 28; clampBox(box); });
+ boxes.forEach((box) => {
+  if (!box.m || box.m.column) return;
+  column.forEach((title) => {
+   if (!boxesOverlap(box, title)) return;
+   box.x = Math.min(box.x, title.x - box.w - 8);
+   if (boxesOverlap(box, title)) box.y = title.y + title.h + 6;
+   clampBox(box);
+  });
+ });
+ separate(8, 2.2);
+ column.forEach((box) => { box.x = rect.width - box.w - 28; clampBox(box); });
+ boxes.forEach((box) => {
+  if (!box.m || box.m.column) return;
+  column.forEach((title) => {
+   if (!boxesOverlap(box, title)) return;
+   box.x = Math.min(box.x, title.x - box.w - 8);
+   clampBox(box);
+  });
+ });
+ const anchorFar = () => {
+  boxes.forEach((box) => {
+   const m = box.m;
+   if (!m.item.center || m.item.kind === "layer" || m.column) return;
+   const c = projectPoint(m.item.center, rect);
+   let dx = m.p.x - c.x, dy = m.p.y - c.y;
+   const len = Math.hypot(dx, dy) || 1;
+   dx /= len; dy /= len;
+   if (m.far && dy < -0.35) {
+    dx += dx >= 0 ? 0.85 : -0.85;
+    const n = Math.hypot(dx, dy) || 1;
+    dx /= n; dy /= n;
+   }
+   const pointDist = Math.hypot(m.p.x - c.x, m.p.y - c.y);
+   const phoneNow = rect.width < 520;
+   const reach = Math.max(pointDist, 18) + Math.max(phoneNow ? 16 : 38, Math.max(m.w, m.h) * (phoneNow ? 0.35 : 0.78)) + (m.far ? (phoneNow ? 8 : 52) : 14);
+   box.x = c.x + dx * reach - box.w / 2;
+   box.y = c.y + dy * reach - box.h / 2;
+   clampBox(box);
+  });
+ };
+ const keepFarOut = () => {
+  boxes.forEach((box) => {
+   const m = box.m;
+   if (!m.item.center || m.item.kind === "layer" || m.column) return;
+   const c = projectPoint(m.item.center, rect);
+   const cx = box.x + box.w / 2, cy = box.y + box.h / 2;
+   const pointDist = Math.hypot(m.p.x - c.x, m.p.y - c.y);
+   const labelDist = Math.hypot(cx - c.x, cy - c.y);
+   const phoneNow = rect.width < 520;
+   let soulR = 0;
+   (soulG.userData.vertices || []).forEach((v) => {
+    const w = new THREE.Vector3(v.x, v.y, v.z);
+    root.localToWorld(w);
+    if (Math.abs(w.y - m.item.center.y) > 0.7) return;
+    const s = projectPoint(w, rect);
+    soulR = Math.max(soulR, Math.hypot(s.x - c.x, s.y - c.y));
+   });
+   const need = Math.max(pointDist, m.far ? soulR : 18) + Math.max(phoneNow ? 14 : 32, Math.max(m.w, m.h) * (phoneNow ? 0.32 : 0.7)) + (m.far ? (phoneNow ? 8 : 28) : 12);
+   if (labelDist + 1 < need) {
+    let dx = m.dx, dy = m.dy;
+    if (m.far && dy < -0.35) {
+     dx += dx >= 0 ? 0.85 : -0.85;
+     const n = Math.hypot(dx, dy) || 1;
+     dx /= n; dy /= n;
+    }
+    box.x = c.x + dx * need - box.w / 2;
+    box.y = c.y + dy * need - box.h / 2;
+    clampBox(box);
+   }
+  });
+ };
+ anchorFar();
+ for (let pass = 0; pass < 14; pass++) {
+  separate(1, 2.4);
+  keepFarOut();
+  column.forEach((box) => { box.x = rect.width - box.w - 28; clampBox(box); });
+  boxes.forEach((box) => {
+   if (!box.m || box.m.column) return;
+   column.forEach((title) => {
+    if (!boxesOverlap(box, title)) return;
+    box.x = Math.min(box.x, title.x - box.w - 8);
+    clampBox(box);
+   });
+  });
+ }
+ keepFarOut();
+ separate(10, 1.8);
+ keepFarOut();
+ boxes.forEach((box) => {
+  if (!box.m || box.m.column) return;
+  column.forEach((title) => {
+   if (!boxesOverlap(box, title)) return;
+   box.x = Math.min(box.x, title.x - box.w - 8);
+   if (boxesOverlap(box, title)) box.y = title.y - box.h - 4;
+   clampBox(box);
+  });
+ });
+ keepFarOut();
+ boxes.forEach((box) => {
+  if (!box.m || box.m.column) return;
+  column.forEach((title) => {
+   if (!boxesOverlap(box, title)) return;
+   const below = title.y + title.h + 4;
+   const above = title.y - box.h - 4;
+   box.y = below + box.h < rect.height - 3 ? below : above;
+   if (boxesOverlap(box, title)) box.x = Math.min(box.x, title.x - box.w - 8);
+   clampBox(box);
+  });
+ });
+ boxes.forEach((box) => {
+  if (!box.m || box.m.column) return;
+  column.forEach((title) => {
+   if (!boxesOverlap(box, title)) return;
+   box.x = Math.min(box.x, title.x - box.w - 8);
+   if (boxesOverlap(box, title)) box.y = Math.min(rect.height - box.h - 3, title.y + title.h + 6);
+   clampBox(box);
+  });
+ });
+ separate(6, 1.6);
+ column.forEach((box) => { box.x = rect.width - box.w - 28; clampBox(box); });
+ boxes.forEach((box) => {
+  if (!box.m || box.m.column) return;
+  column.forEach((title) => {
+   if (!boxesOverlap(box, title)) return;
+   box.x = Math.min(box.x, title.x - box.w - 8);
+   clampBox(box);
+  });
+ });
+ boxes.forEach((box) => {
+  const m = box.m;
+  if (!m.item.center || m.item.kind === "layer" || m.column) return;
+  const c = projectPoint(m.item.center, rect);
+  const cx = box.x + box.w / 2, cy = box.y + box.h / 2;
+  const pointDist = Math.hypot(m.p.x - c.x, m.p.y - c.y);
+  const labelDist = Math.hypot(cx - c.x, cy - c.y);
+  let soulR = pointDist;
+  if (m.far) {
+   (soulG.userData.vertices || []).forEach((v) => {
+    const w = new THREE.Vector3(v.x, v.y, v.z);
+    root.localToWorld(w);
+    if (Math.abs(w.y - m.item.center.y) > 0.7) return;
+    const s = projectPoint(w, rect);
+    soulR = Math.max(soulR, Math.hypot(s.x - c.x, s.y - c.y));
+   });
+  }
+  const soulClear = soulR + Math.max(22, Math.max(box.w, box.h) * 0.42);
+  if (labelDist + 2 < soulClear) {
+   let dx = m.p.x - c.x, dy = m.p.y - c.y;
+   const len = Math.hypot(dx, dy) || 1;
+   box.x = c.x + (dx / len) * soulClear - box.w / 2;
+   box.y = c.y + (dy / len) * soulClear - box.h / 2;
+   clampBox(box);
+  }
+ });
  boxes.forEach((box) => {
  const m = box.m;
  m.node.el.style.transform = "translate(" + Math.round(box.x) + "px," + Math.round(box.y) + "px)";
@@ -1422,9 +1621,10 @@ function layoutSceneLabels(force) {
  const lx = box.x + box.w / 2;
  const ly = box.y + box.h / 2;
  const gap = Math.hypot(lx - m.p.x, ly - m.p.y);
- if ((m.item.kind === "sin" || m.item.kind === "point" || m.item.kind === "apathy") && gap > 34) {
+ if ((m.item.kind === "sin" || m.item.kind === "point" || m.item.kind === "apathy") && (m.far || gap > 22)) {
  leaders.push({ x1: m.p.x, y1: m.p.y, x2: lx, y2: ly, color: m.item.color });
  }
+ if (m.column) leaders.push({ x1: m.p.x, y1: m.p.y, x2: box.x, y2: ly, color: m.item.color });
  });
  sceneLabelNodes.forEach((node) => {
  if (!used.has(node.key)) node.el.style.display = "none";
@@ -1438,7 +1638,9 @@ function layoutSceneLabels(force) {
  labelFollow = measured.map((m) => {
  const local = m.item.world.clone();
  root.worldToLocal(local);
- return { node: m.node, local, ox: m.node.ox, oy: m.node.oy };
+ const centerLocal = m.item.center ? m.item.center.clone() : null;
+ if (centerLocal) root.worldToLocal(centerLocal);
+ return { node: m.node, local, center: centerLocal, ox: m.node.ox, oy: m.node.oy };
  });
 }
 function followSceneLabels() {
@@ -1451,6 +1653,16 @@ function followSceneLabels() {
  root.localToWorld(world);
  const p = projectPoint(world, rect);
  row.node.el.style.transform = "translate(" + Math.round(p.x + row.ox) + "px," + Math.round(p.y + row.oy) + "px)";
+ if (row.center) {
+  const c = row.center.clone();
+  root.localToWorld(c);
+  const pointDist = world.distanceTo(camera.position);
+  const centerDist = c.distanceTo(camera.position);
+  const span = Math.max(0.28, c.distanceTo(world) * 0.9);
+  const fade = Math.max(0, Math.min(1, (pointDist - centerDist) / span));
+  row.node.el.style.opacity = String(Math.max(0.62, 1 - fade * 0.38));
+  row.node.el.style.fontSize = Math.max(12, 13 - fade) + "px";
+ }
  });
 }
 function leanState() {
@@ -1471,20 +1683,18 @@ function leanState() {
 }
 function beamCurve(lean) {
  const curve = new THREE.Curve();
- const peak = 1 - layerT("eight");
- const reach = layerROf("eight") * 0.85;
+ const reach = layerROf("eight") * 0.72;
+ const p0 = new THREE.Vector3(0, baseY(), 0);
+ const p1 = new THREE.Vector3(lean.lx * reach * 0.18, lerp(baseY(), tipY(), 0.28), lean.lz * reach * 0.18);
+ const p2 = new THREE.Vector3(lean.lx * reach * 0.55, lerp(baseY(), tipY(), 0.68), lean.lz * reach * 0.55);
+ const p3 = new THREE.Vector3(0, tipY(), 0);
  curve.getPoint = function (t, optionalTarget) {
   const point = optionalTarget || new THREE.Vector3();
-  const y = lerp(baseY(), tipY(), t);
-  let env = 0;
-  if (t <= peak) {
-   const u = peak <= 0 ? 1 : t / peak;
-   env = u * u * (3 - 2 * u);
-  } else {
-   const u = (t - peak) / Math.max(0.001, 1 - peak);
-   env = 1 - u * u * (3 - 2 * u);
-  }
-  return point.set(lean.lx * reach * env, y, lean.lz * reach * env);
+  const u = 1 - t;
+  const x = u * u * u * p0.x + 3 * u * u * t * p1.x + 3 * u * t * t * p2.x + t * t * t * p3.x;
+  const y = u * u * u * p0.y + 3 * u * u * t * p1.y + 3 * u * t * t * p2.y + t * t * t * p3.y;
+  const z = u * u * u * p0.z + 3 * u * u * t * p1.z + 3 * u * t * t * p2.z + t * t * t * p3.z;
+  return point.set(x, y, z);
  };
  return curve;
 }
@@ -1516,6 +1726,11 @@ function updateStackDynamics() {
   const curve = beamCurve(lean);
   setBeamTube(stackBeamLow, curve, 0.028);
   setBeamTube(stackBeamHigh, curve, 0.07);
+ }
+ if (stackAxis && stackAxis.material) {
+  stackAxis.material.transparent = true;
+  stackAxis.material.opacity = lean.mag > 0.001 ? 0.16 : 1;
+  stackAxis.material.depthWrite = lean.mag <= 0.001;
  }
  const leanEl = document.getElementById("beamLean");
  if (leanEl) leanEl.textContent = lean.text;
@@ -1560,6 +1775,7 @@ function rebuildStack() {
  yourApathyDots.length = 0;
  stackBeamLow = null;
  stackBeamHigh = null;
+ stackAxis = null;
  lastLeanKey = "";
 
  const glow = new THREE.Mesh(
@@ -1637,6 +1853,8 @@ function rebuildStack() {
  solidMat(COL_AXIS, 0.4)
  );
  axis.position.y = (tipY() + baseY()) / 2;
+ axis.userData.keepScale = true;
+ stackAxis = axis;
  stackG.add(markLayer(axis, "axis"));
 
  const beamMatStack = new THREE.MeshBasicMaterial({
@@ -1758,20 +1976,158 @@ function loftPair(lower, upper, positions) {
  }
  }
 }
-function makeSoulMaterial(core, rim) {
+function makeSoulMaterial(core, rim, shell) {
+ const shellAmt = shell == null ? 1 : shell;
  return new THREE.ShaderMaterial({
  transparent: true,
  depthWrite: false,
- side: THREE.DoubleSide,
+ toneMapped: false,
+ side: THREE.FrontSide,
+ blending: THREE.AdditiveBlending,
  uniforms: {
  uCore: { value: new THREE.Color(core) },
  uRim: { value: new THREE.Color(rim) },
- uBright: { value: 0.95 },
- uOpacity: { value: 0.68 },
+ uBright: { value: 0.7 },
+ uShell: { value: shellAmt },
  },
- vertexShader: "varying vec3 vNormal; varying vec3 vView; void main(){ vec4 mv = modelViewMatrix * vec4(position,1.0); vNormal = normalize(normalMatrix * normal); vView = normalize(-mv.xyz); gl_Position = projectionMatrix * mv; }",
- fragmentShader: "uniform vec3 uCore; uniform vec3 uRim; uniform float uBright; uniform float uOpacity; varying vec3 vNormal; varying vec3 vView; void main(){ float fres = pow(1.0 - abs(dot(normalize(vNormal), normalize(vView))), 1.6); vec3 col = mix(uCore, uRim, fres); float alpha = min(0.72, uOpacity * (0.55 + 0.45 * fres) * uBright); gl_FragColor = vec4(col * uBright, alpha); }",
+ vertexShader: [
+ "varying vec3 vNormal;",
+ "varying vec3 vView;",
+ "varying vec3 vLocal;",
+ "void main(){",
+ " vLocal = position;",
+ " vec4 world = modelMatrix * vec4(position, 1.0);",
+ " vec4 mv = viewMatrix * world;",
+ " vNormal = normalize(normalMatrix * normal);",
+ " vView = normalize(-mv.xyz);",
+ " gl_Position = projectionMatrix * mv;",
+ "}",
+ ].join("\n"),
+ fragmentShader: [
+ "uniform float uBright;",
+ "uniform float uShell;",
+ "varying vec3 vNormal;",
+ "varying vec3 vView;",
+ "varying vec3 vLocal;",
+ "void main(){",
+ " float ndv = abs(dot(normalize(vNormal), normalize(vView)));",
+ " float fres = pow(1.0 - ndv, 2.6);",
+ " float radial = length(vLocal.xz);",
+ " float core = exp(-radial * 2.15);",
+ " float haze = exp(-radial * 0.85);",
+ " vec3 whiteGold = vec3(1.0, 0.95, 0.82);",
+ " vec3 cool = vec3(0.62, 0.82, 1.0);",
+ " vec3 col = mix(whiteGold, cool, fres * 0.62);",
+ " float outer = step(0.92, uShell);",
+ " float face = outer > 0.5 ? (0.055 + 0.090 * haze) : (0.020 + 0.05 * core);",
+ " float rim = (outer > 0.5 ? 0.42 : 0.08) * fres;",
+ " float alpha = (face + rim) * uBright;",
+ " alpha = min(alpha, outer > 0.5 ? 0.46 : 0.18);",
+ " gl_FragColor = vec4(col * (0.82 + 0.42 * core + 0.20 * fres), alpha);",
+ "}",
+ ].join("\n"),
  });
+}
+function densifyRing(ring, perEdge) {
+ const out = [];
+ for (let i = 0; i < ring.length; i++) {
+  const a = ring[i], b = ring[(i + 1) % ring.length];
+  for (let k = 0; k < perEdge; k++) {
+   const t = k / perEdge;
+   out.push(new THREE.Vector3(a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t, a.z + (b.z - a.z) * t));
+  }
+ }
+ return out;
+}
+function soulGeometry(rings, top, base) {
+ const positions = [];
+ const indices = [];
+ const rows = [[top]].concat(rings).concat([[base]]);
+ const offsets = [];
+ rows.forEach((row) => {
+  offsets.push(positions.length / 3);
+  row.forEach((p) => positions.push(p.x, p.y, p.z));
+ });
+ for (let r = 0; r < rows.length - 1; r++) {
+  const a = rows[r], b = rows[r + 1];
+  const ia = offsets[r], ib = offsets[r + 1];
+  if (a.length === 1) {
+   for (let i = 0; i < b.length; i++) indices.push(ia, ib + i, ib + ((i + 1) % b.length));
+  } else if (b.length === 1) {
+   for (let i = 0; i < a.length; i++) indices.push(ib, ia + ((i + 1) % a.length), ia + i);
+  } else if (a.length === b.length) {
+   for (let i = 0; i < a.length; i++) {
+    const i2 = (i + 1) % a.length;
+    indices.push(ia + i, ib + i, ia + i2);
+    indices.push(ia + i2, ib + i, ib + i2);
+   }
+  } else {
+   let i = 0, j = 0;
+   while (i < a.length || j < b.length) {
+    const iFrac = (i + 1) / a.length;
+    const jFrac = (j + 1) / b.length;
+    if (i < a.length && (j >= b.length || iFrac <= jFrac + 1e-9)) {
+     indices.push(ia + (i % a.length), ib + (j % b.length), ia + ((i + 1) % a.length));
+     i++;
+    } else {
+     indices.push(ia + (i % a.length), ib + ((j + 1) % b.length), ib + (j % b.length));
+     j++;
+    }
+   }
+  }
+ }
+ const geo = new THREE.BufferGeometry();
+ geo.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
+ geo.setIndex(indices);
+ geo.computeVertexNormals();
+ const pos = geo.getAttribute("position");
+ const nrm = geo.getAttribute("normal");
+ for (let i = 0; i < pos.count; i++) {
+  const x = pos.getX(i), z = pos.getZ(i);
+  const len = Math.hypot(x, z);
+  if (len < 1e-4) continue;
+  const nx = x / len, nz = z / len;
+  const mx = nrm.getX(i) * 0.12 + nx * 0.88;
+  const my = nrm.getY(i) * 0.18 + 0.08;
+  const mz = nrm.getZ(i) * 0.12 + nz * 0.88;
+  const nlen = Math.hypot(mx, my, mz) || 1;
+  nrm.setXYZ(i, mx / nlen, my / nlen, mz / nlen);
+ }
+ nrm.needsUpdate = true;
+ return geo;
+}
+function sampleRingAtAngle(ring, ang) {
+ const dx = Math.cos(ang), dz = Math.sin(ang);
+ let bestT = Infinity;
+ let hit = ring[0];
+ for (let i = 0; i < ring.length; i++) {
+  const a = ring[i], b = ring[(i + 1) % ring.length];
+  const ex = b.x - a.x, ez = b.z - a.z;
+  const den = dx * ez - dz * ex;
+  if (Math.abs(den) < 1e-8) continue;
+  const t = (a.x * ez - a.z * ex) / den;
+  const u = (a.x * dz - a.z * dx) / den;
+  if (t > 1e-6 && u >= -1e-4 && u <= 1 + 1e-4 && t < bestT) {
+   bestT = t;
+   const uu = Math.max(0, Math.min(1, u));
+   hit = new THREE.Vector3(a.x + ex * uu, a.y + (b.y - a.y) * uu, a.z + ez * uu);
+  }
+ }
+ return hit;
+}
+function lerpRings(lower, upper, t) {
+ const count = 96;
+ const out = [];
+ for (let i = 0; i < count; i++) {
+  const ang = (i / count) * Math.PI * 2 - Math.PI / 2;
+  const a = sampleRingAtAngle(lower, ang);
+  const b = sampleRingAtAngle(upper, ang);
+  out.push(new THREE.Vector3(lerp(a.x, b.x, t), lerp(a.y, b.y, t), lerp(a.z, b.z, t)));
+ }
+ return out;
+}
+function scaleRing(ring, factor) {
+ return ring.map((p) => new THREE.Vector3(p.x * factor, p.y, p.z * factor));
 }
 function buildSoulBody(scores, core, rim) {
  const levels = [
@@ -1783,25 +2139,33 @@ function buildSoulBody(scores, core, rim) {
  const rings = levels.map((level) => level.names.map((name, i) => soulVertex(level.id, i, level.count, scores[level.id][name])));
  const top = new THREE.Vector3(0, layerYOf("child") - 0.16, 0);
  const base = new THREE.Vector3(0, baseY(), 0);
- const positions = [];
- rings[0].forEach((p, i) => {
- const q = rings[0][(i + 1) % rings[0].length];
- positions.push(top.x, top.y, top.z, p.x, p.y, p.z, q.x, q.y, q.z);
- });
- for (let r = 0; r < rings.length - 1; r++) loftPair(rings[r], rings[r + 1], positions);
- const last = rings[rings.length - 1];
- last.forEach((p, i) => {
- const q = last[(i + 1) % last.length];
- positions.push(base.x, base.y, base.z, q.x, q.y, q.z, p.x, p.y, p.z);
- });
- const geo = new THREE.BufferGeometry();
- geo.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
- geo.computeVertexNormals();
- const mesh = new THREE.Mesh(geo, makeSoulMaterial(core, rim));
+ const dense = rings.map((ring) => densifyRing(ring, 16));
+ const smoothRings = [dense[0]];
+ for (let r = 0; r < dense.length - 1; r++) {
+  smoothRings.push(lerpRings(dense[r], dense[r + 1], 0.25));
+  smoothRings.push(lerpRings(dense[r], dense[r + 1], 0.50));
+  smoothRings.push(lerpRings(dense[r], dense[r + 1], 0.75));
+  smoothRings.push(dense[r + 1]);
+ }
+ const mesh = new THREE.Mesh(soulGeometry(smoothRings, top, base), makeSoulMaterial(core, rim, 1));
  mesh.renderOrder = 2;
  mesh.userData.keepScale = true;
  mesh.userData.soulBody = true;
  soulG.add(mesh);
+ const inner = smoothRings.map((ring) => scaleRing(ring, 0.42));
+ const shell = new THREE.Mesh(soulGeometry(inner, top, base), makeSoulMaterial(core, rim, 0.42));
+ shell.renderOrder = 3;
+ shell.userData.keepScale = true;
+ shell.userData.soulBody = true;
+ shell.visible = false;
+ soulG.add(shell);
+ const coreRing = smoothRings.map((ring) => scaleRing(ring, 0.18));
+ const coreShell = new THREE.Mesh(soulGeometry(coreRing, top, base), makeSoulMaterial(core, rim, 0.18));
+ coreShell.renderOrder = 4;
+ coreShell.userData.keepScale = true;
+ coreShell.userData.soulBody = true;
+ coreShell.visible = false;
+ soulG.add(coreShell);
 
  let scoreSum = 0, scoreCount = 0;
  const vertexDump = [];
@@ -1814,8 +2178,8 @@ function buildSoulBody(scores, core, rim) {
  const corner = stackPoint(level.count, i, layerROf(level.id), layerYOf(level.id));
  vertexDump.push({ level: level.id, name, score, x: v.x, y: v.y, z: v.z, r: Math.hypot(v.x, v.z), cornerR: layerROf(level.id) });
  const dot = new THREE.Mesh(
- new THREE.SphereGeometry(0.045, 10, 10),
- new THREE.MeshBasicMaterial({ color: 0xfff6d2, transparent: true, opacity: 0.9 })
+ new THREE.SphereGeometry(0.038, 10, 10),
+ new THREE.MeshBasicMaterial({ color: 0xfff4d2, transparent: true, opacity: 0.78, depthWrite: false, toneMapped: false })
  );
  dot.position.copy(v);
  soulG.add(dot);
@@ -1823,13 +2187,40 @@ function buildSoulBody(scores, core, rim) {
  });
  });
  const mean = scoreCount ? scoreSum / scoreCount : 0;
- const glow = new THREE.Mesh(
- new THREE.CylinderGeometry(0.035, 0.05, tipY() - baseY(), 10, 1, true),
- new THREE.MeshBasicMaterial({ color: core, transparent: true, opacity: 0.12 + mean * 0.03, depthWrite: false, blending: THREE.AdditiveBlending })
- );
- glow.position.y = (tipY() + baseY()) / 2;
- soulG.add(glow);
- mesh.material.uniforms.uBright.value = 0.85 + mean * 0.04;
+ const glowCanvas = document.createElement("canvas");
+ glowCanvas.width = 128; glowCanvas.height = 128;
+ const glowCtx = glowCanvas.getContext("2d");
+ const glowGrad = glowCtx.createRadialGradient(64, 64, 2, 64, 64, 62);
+ glowGrad.addColorStop(0, "rgba(255, 250, 236, 0.92)");
+ glowGrad.addColorStop(0.26, "rgba(255, 232, 186, 0.34)");
+ glowGrad.addColorStop(0.62, "rgba(255, 220, 164, 0.08)");
+ glowGrad.addColorStop(1, "rgba(255, 214, 160, 0)");
+ glowCtx.fillStyle = glowGrad;
+ glowCtx.fillRect(0, 0, 128, 128);
+ const glowTex = new THREE.CanvasTexture(glowCanvas);
+ const glowMat = new THREE.SpriteMaterial({ map: glowTex, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0.28 + mean * 0.028, toneMapped: false });
+ const glowYs = [0.08, 0.18, 0.28, 0.38, 0.48, 0.58, 0.68, 0.78, 0.88, 0.96];
+ glowYs.forEach((t) => {
+  const spr = new THREE.Sprite(glowMat);
+  const y = lerp(baseY() + 0.18, layerYOf("child") - 0.30, t);
+  const ring = rings.reduce((best, row) => Math.abs(row[0].y - y) < Math.abs(best[0].y - y) ? row : best, rings[0]);
+  const radius = ring.reduce((sum, p) => sum + Math.hypot(p.x, p.z), 0) / ring.length;
+  const size = Math.max(0.55, radius * 1.45);
+  spr.scale.set(size * 1.05, size * 1.25, 1);
+  spr.position.set(0, y, 0);
+  spr.userData.keepScale = true;
+  spr.userData.soulBody = true;
+  spr.userData.baseOpacity = glowMat.opacity;
+  soulG.add(spr);
+ });
+ soulG.userData.glowTex = glowTex;
+ const bright = 0.46 + mean * 0.058;
+ soulG.traverse((obj) => {
+  if (obj.material && obj.material.uniforms && obj.material.uniforms.uBright) {
+   obj.material.uniforms.uBright.value = bright;
+   obj.userData.baseBright = bright;
+  }
+ });
  soulG.userData.vertices = (soulG.userData.vertices || []).concat(vertexDump);
 }
 function writeSoulScoreList(scores) {
@@ -1916,7 +2307,7 @@ function updateSoul(t) {
  Object.assign(threeVals, scores.three);
  Object.assign(fiveVals, scores.five);
  }
- buildSoulBody(scores, 0xfff1c8, 0x8ec8ff);
+ buildSoulBody(scores, 0xfff6dc, 0xd7ecff);
  writeSoulScoreList(scores);
  }
 }
@@ -1928,6 +2319,9 @@ function breatheSoul(nowMs) {
  const base = obj.userData.baseBright || obj.material.uniforms.uBright.value;
  obj.userData.baseBright = base;
  obj.material.uniforms.uBright.value = base * pulse;
+ }
+ if (obj.isSprite && obj.material && obj.userData.baseOpacity != null) {
+  obj.material.opacity = obj.userData.baseOpacity * pulse;
  }
  });
 }
@@ -2154,16 +2548,25 @@ function rebuildMissionBubble() {
  if (chip) { chip.textContent = "mission bubble | off"; chip.classList.remove("on"); }
  return;
  }
- // soft sphere just below tip / along Creator axis -- invite-in, not pinnacle claim
+ // soft radial glow just below the tip, invite-in, not a solid disc
  const y = tipY() - 0.95;
- missionMesh = new THREE.Mesh(new THREE.SphereGeometry(0.55, 24, 16), missionBubbleMat);
+ const glowCanvas = document.createElement("canvas");
+ glowCanvas.width = 128; glowCanvas.height = 128;
+ const glowCtx = glowCanvas.getContext("2d");
+ const grad = glowCtx.createRadialGradient(64, 64, 4, 64, 64, 62);
+ grad.addColorStop(0, "rgba(255, 236, 180, 0.55)");
+ grad.addColorStop(0.45, "rgba(255, 220, 140, 0.16)");
+ grad.addColorStop(1, "rgba(255, 220, 140, 0)");
+ glowCtx.fillStyle = grad;
+ glowCtx.fillRect(0, 0, 128, 128);
+ const glowTex = new THREE.CanvasTexture(glowCanvas);
+ const glowMat = new THREE.SpriteMaterial({ map: glowTex, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0.7 });
+ missionMesh = new THREE.Sprite(glowMat);
+ missionMesh.scale.set(1.15, 1.15, 1);
  missionMesh.position.set(0, y, 0);
+ missionMesh.userData.tex = glowTex;
  missionG.add(missionMesh);
- const curve = new THREE.EllipseCurve(0, 0, 0.72, 0.72, 0, Math.PI * 2, false, 0);
- const sp = curve.getPoints(48).map(p => new THREE.Vector3(p.x, y, p.y));
- const geo = new THREE.BufferGeometry().setFromPoints(sp);
- missionRing = new THREE.Line(geo, missionRingMat);
- missionG.add(missionRing);
+ missionRing = null;
  missionLabel = null;
  const chip = document.getElementById("missionRead");
  if (chip) { chip.textContent = "mission bubble | ambient | under Creator"; chip.classList.add("on"); }
@@ -2172,37 +2575,128 @@ function rebuildMissionBubble() {
 function updateMissionBubble(t, nowMs) {
  if (!missionOn || !missionMesh) return;
  const pulse = 0.92 + 0.08 * Math.sin(nowMs * 0.002 + t * Math.PI);
- missionMesh.scale.setScalar(pulse);
- missionBubbleMat.opacity = 0.16 + 0.12 * (0.5 + 0.5 * Math.sin(nowMs * 0.0015));
+ missionMesh.scale.setScalar(1.15 * pulse);
+ if (missionMesh.material) missionMesh.material.opacity = 0.45 + 0.2 * (0.5 + 0.5 * Math.sin(nowMs * 0.0015));
 }
 
 
 function resize() {
  const w = stageView.clientWidth || stage.clientWidth || 640;
- const h = Math.max(stageView.clientHeight || stage.clientHeight, 280);
+ const phone = w < 520;
+ const h = phone ? Math.max(248, Math.round(w * 0.78)) : Math.max(520, Math.round(Math.min(580, w * 0.50)));
+ stageView.style.height = h + "px";
+ canvas.style.height = h + "px";
  renderer.setSize(w, h, false);
  camera.aspect = w / h;
  camera.updateProjectionMatrix();
- fitStackCamera(w < 520);
+ fitStackCamera(phone);
+ for (let i = 0; i < 5; i++) {
+  labelStamp = "";
+  layoutSceneLabels(true);
+  fitContentCamera(phone);
+ }
  labelStamp = "";
  layoutSceneLabels(true);
+ fitContentCamera(phone);
+ labelStamp = "";
+ layoutSceneLabels(true);
+ fitContentCamera(phone);
+ labelStamp = "";
+ layoutSceneLabels(true);
+ if (phone && sceneLabelsEl) {
+  const canvasBox = canvas.getBoundingClientRect();
+  let minY = Infinity, maxY = -Infinity, minX = Infinity, maxX = -Infinity;
+  sceneLabelsEl.querySelectorAll(".scene-label").forEach((el) => {
+   if (el.style.display === "none") return;
+   const box = el.getBoundingClientRect();
+   minY = Math.min(minY, box.top); maxY = Math.max(maxY, box.bottom);
+   minX = Math.min(minX, box.left); maxX = Math.max(maxX, box.right);
+  });
+  const fillH = (maxY - minY) / canvasBox.height;
+  const fillW = (maxX - minX) / canvasBox.width;
+  if (fillH > 0.4 && fillH < 0.84 && fillW < 0.92) {
+   const next = Math.max(236, Math.round(canvasBox.height * (fillH / 0.88)));
+   if (next < canvasBox.height - 6) {
+    stageView.style.height = next + "px";
+    canvas.style.height = next + "px";
+    renderer.setSize(w, next, false);
+    camera.aspect = w / next;
+    camera.updateProjectionMatrix();
+    fitStackCamera(phone);
+    for (let i = 0; i < 4; i++) {
+     labelStamp = "";
+     layoutSceneLabels(true);
+     fitContentCamera(phone);
+    }
+    labelStamp = "";
+    layoutSceneLabels(true);
+    fitContentCamera(phone);
+    labelStamp = "";
+    layoutSceneLabels(true);
+   }
+  }
+ }
 }
 function fitStackCamera(phone) {
  const aspect = Math.max(0.2, camera.aspect || 1);
  const vFov = THREE.MathUtils.degToRad(camera.fov);
  const hFov = 2 * Math.atan(Math.tan(vFov / 2) * aspect);
- const radius = baseR() * (phone ? 1.28 : 1.16);
+ const radius = baseR() * (phone ? 1.22 : 1.34);
  const distW = radius / Math.tan(hFov / 2);
- const distH = (tipY() * 0.78) / Math.tan(vFov / 2);
- const dist = Math.max(distW, distH, phone ? 12.4 : 13.6);
- const targetY = phone ? 1.5 : 1.7;
- controls.target.set(0, targetY, 0);
- if (invertView) {
- camera.position.set(0, targetY + dist * 0.28, dist * 0.92);
- } else {
- camera.position.set(0, targetY + dist * (phone ? 0.24 : 0.12), dist);
- }
+ const distH = (tipY() * 0.58) / Math.tan(vFov / 2);
+ const dist = Math.max(distW, distH, phone ? 6.6 : 7.6);
+ const targetY = tipY() * 0.40;
+ const shiftX = phone ? 1.05 : 0;
+ controls.target.set(shiftX, targetY, 0);
+ const pitch = invertView ? 0.34 : (phone ? 0.40 : 0.34);
+ camera.position.set(shiftX, targetY + dist * pitch, dist);
  controls.update();
+}
+function fitContentCamera(phone) {
+ root.updateMatrixWorld(true);
+ const rect = { width: canvas.clientWidth || 1, height: canvas.clientHeight || 1 };
+ const samples = [new THREE.Vector3(0, tipY() + 0.35, 0), new THREE.Vector3(0, baseY() - 0.15, 0)];
+ for (let i = 0; i < 21; i++) samples.push(stackPoint(21, i, baseR() * 1.08, baseY()));
+ let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+ samples.forEach((p) => {
+  const world = p.clone();
+  root.localToWorld(world);
+  const s = projectPoint(world, rect);
+  minX = Math.min(minX, s.x); maxX = Math.max(maxX, s.x);
+  minY = Math.min(minY, s.y); maxY = Math.max(maxY, s.y);
+ });
+ let labelMinX = minX, labelMinY = minY, labelMaxX = maxX, labelMaxY = maxY;
+ if (sceneLabelsEl) {
+  sceneLabelsEl.querySelectorAll(".scene-label").forEach((el) => {
+   if (el.style.display === "none") return;
+   const box = el.getBoundingClientRect();
+   const canvasBox = canvas.getBoundingClientRect();
+   const lx = box.left - canvasBox.left;
+   const ly = box.top - canvasBox.top;
+   const rx = box.right - canvasBox.left;
+   const by = box.bottom - canvasBox.top;
+   if (rx < -8 || by < -8 || lx > canvasBox.width + 8 || ly > canvasBox.height + 8) return;
+   labelMinX = Math.min(labelMinX, lx);
+   labelMinY = Math.min(labelMinY, ly);
+   labelMaxX = Math.max(labelMaxX, rx);
+   labelMaxY = Math.max(labelMaxY, by);
+  });
+ }
+ const labelPadX = phone ? 6 : 8;
+ const labelPadY = phone ? 6 : 8;
+ const usedW = (labelMaxX - labelMinX) + labelPadX * 2;
+ const usedH = (labelMaxY - labelMinY) + labelPadY * 2;
+ const fill = Math.max(usedW / rect.width, usedH / rect.height);
+ const target = 0.88;
+ if (!isFinite(fill) || fill < 0.2) return;
+ const scale = fill / target;
+ const targetY = controls.target.y;
+ const shiftX = phone ? 1.05 : 0;
+ const offset = camera.position.clone().sub(controls.target).multiplyScalar(scale);
+ controls.target.set(shiftX, targetY, 0);
+ camera.position.copy(controls.target).add(offset);
+ controls.update();
+ camera.updateMatrixWorld(true);
 }
 
 function setHUD() {
@@ -2314,7 +2808,7 @@ function applyInvertView() {
  ? "Mode now: <strong>Invert</strong> -- armor of God around hell | 0s far | 10s at the n-gon skin | intensity at the surface."
  : "Mode now: <strong>Soul shield</strong> -- armor of God around us | intensity toward center.";
  }
- fitStackCamera(window.innerWidth < 520);
+ resize();
  applyTime(timeT);
 }
 invertBtn.addEventListener("click", () => {
@@ -2323,9 +2817,9 @@ invertBtn.addEventListener("click", () => {
 });
 
 resetCam.addEventListener("click", () => {
- fitStackCamera(window.innerWidth < 520);
  autoYaw = 0;
  root.rotation.y = 0;
+ resize();
 });
 
 const LAYER_ORDER = ["god", "child", "two", "three", "five", "eight", "thirteen", "base", "seven", "axis"];
@@ -2496,6 +2990,15 @@ window.__mirrorInspect = () => ({
  invert: invertView,
  soulOn,
 });
+window.__mirrorClose = () => {
+ const offset = camera.position.clone().sub(controls.target);
+ camera.position.copy(controls.target).add(offset.multiplyScalar(0.58));
+ controls.update();
+};
+window.__mirrorYaw = (yaw) => {
+ autoYaw = yaw;
+ root.rotation.y = yaw;
+};
 
 } catch (err) {
  console.error(err);

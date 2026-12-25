@@ -123,6 +123,23 @@ test('mirror builds one EXAMPLE soul body from a scores object', () => {
   assert.doesNotMatch(mirror, /addSoulDots\(EXAMPLE_A/);
 });
 
+test('mirror fades far names without hiding them and fits the camera to the stack', () => {
+  assert.match(mirror, /node\.el\.style\.opacity = String\(Math\.max\(0\.62, 1 - fade \* 0\.38\)\)/);
+  assert.match(mirror, /row\.node\.el\.style\.opacity = String\(Math\.max\(0\.62, 1 - fade \* 0\.38\)\)/);
+  assert.match(mirror, /function fitContentCamera/);
+  assert.match(mirror, /const target = 0\.88/);
+  assert.match(mirror, /whiteGold/);
+  assert.match(mirror, /0\.46 \+ mean \* 0\.058/);
+  assert.match(mirror, /function densifyRing/);
+  assert.match(mirror, /item\.world\.distanceTo\(camera\.position\)/);
+  assert.match(mirror, /labelMaxY - labelMinY/);
+  assert.match(mirror, /m\.column = true/);
+  assert.match(mirror, /stackAxis\.material\.opacity = lean\.mag > 0\.001 \? 0\.16 : 1/);
+  assert.match(mirror, /AdditiveBlending/);
+  assert.match(mirror, /toneMapped: false/);
+  assert.match(mirror, /kind: "point"/);
+});
+
 test('mirror does not publish preview working notes or persist slider values', () => {
   for (const banned of [
     'new words today',
