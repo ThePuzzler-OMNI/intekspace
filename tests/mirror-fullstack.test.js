@@ -59,6 +59,23 @@ test('mirror carries the approved full-stack layers and EXAMPLE sliders', () => 
   assert.match(mirror, /#a8e6cc/);
 });
 
+test('mirror shows octave and shared-value names in the opening scene', () => {
+  for (const name of [
+    'Humility', 'Charity', 'Chastity', 'Kindness', 'Temperance', 'Patience', 'Diligence', 'Care',
+    'Service', 'Happiness', 'Peacefulness', 'Justice', 'Educational Excellence', 'Work Ethic',
+    'Quality', 'Liberty', 'Imagination', 'Creativity', 'Truthfulness', 'Integrity', 'Flourishing',
+  ]) {
+    assert.equal(mirror.includes(name), true, 'missing ' + name);
+  }
+  assert.match(mirror, /addPointLabels\(items, "eight", 0, false\)/);
+  assert.match(mirror, /addPointLabels\(items, "thirteen", 0, false\)/);
+  assert.match(mirror, /key: "sin-" \+ i/);
+  assert.match(mirror, /CatmullRomCurve3\(\[base, low, meet, high, tip\]/);
+  assert.match(mirror, /id="sceneLeaders"/);
+  assert.match(mirror, /id="phoneNameLegend"/);
+  assert.match(mirror, /const needLegend = phone;/);
+});
+
 test('mirror does not publish preview working notes or persist slider values', () => {
   for (const banned of [
     'new words today',

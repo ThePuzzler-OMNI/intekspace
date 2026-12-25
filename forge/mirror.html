@@ -113,13 +113,13 @@
  .stage-view {
  position: relative;
  flex: 1;
- min-height: 380px;
+ min-height: 700px;
  }
  #c3d {
  display: block;
  width: 100%;
  height: 100%;
- min-height: 380px;
+ min-height: 700px;
  touch-action: none;
  cursor: grab;
  }
@@ -131,22 +131,63 @@
  overflow: hidden;
  z-index: 2;
  }
+ #sceneLeaders {
+ position: absolute;
+ inset: 0;
+ width: 100%;
+ height: 100%;
+ pointer-events: none;
+ z-index: 1;
+ overflow: visible;
+ }
  .scene-label {
  position: absolute;
  left: 0; top: 0;
- font-size: 13px;
- line-height: 1.25;
+ font-size: 12.5px;
+ line-height: 1.15;
  font-weight: 700;
  letter-spacing: 0.01em;
  color: #fff6c8;
- background: rgba(6, 10, 18, 0.94);
- border: 1px solid currentColor;
- border-radius: 6px;
- padding: 3px 7px;
- min-height: 22px;
+ background: transparent;
+ border: 0;
+ padding: 0;
+ min-height: 14px;
  white-space: nowrap;
- box-shadow: 0 1px 6px rgba(0,0,0,0.55);
+ text-shadow:
+ 0 0 2px #05080f,
+ 0 0 5px #05080f,
+ 1px 0 0 #05080f,
+ -1px 0 0 #05080f,
+ 0 1px 0 #05080f,
+ 0 -1px 0 #05080f,
+ 1px 1px 0 #05080f,
+ -1px 1px 0 #05080f,
+ 1px -1px 0 #05080f,
+ -1px -1px 0 #05080f;
  }
+ .scene-label.layer { font-size: 13px; font-weight: 750; }
+ .scene-label.far { opacity: 0.84; }
+ .scene-label.emph {
+ font-weight: 800;
+ text-shadow:
+ 0 0 2px #05080f,
+ 0 0 6px #05080f,
+ 0 0 10px currentColor,
+ 1px 0 0 #05080f,
+ -1px 0 0 #05080f,
+ 0 1px 0 #05080f,
+ 0 -1px 0 #05080f;
+ }
+ #phoneNameLegend {
+ display: none;
+ border-top: 1px solid var(--border);
+ padding: 0.45rem 0.55rem 0.55rem;
+ background: rgba(11,18,32,0.96);
+ }
+ #phoneNameLegend.show { display: grid; gap: 0.35rem; }
+ #phoneNameLegend p { margin: 0; font-size: 13px; line-height: 1.4; }
+ #phoneNameLegend .eight-names { color: #d3b0f0; }
+ #phoneNameLegend .thirteen-names { color: #9fb4ff; }
  .hud {
  position: relative;
  display: flex; flex-wrap: wrap; gap: 0.35rem;
@@ -355,9 +396,10 @@
  }
  #webglFallback.show { display: block; }
  @media (max-width: 640px) {
- .stage-view, #c3d { min-height: 560px; }
+ .stage-view, #c3d { min-height: 740px; }
  .layer-list button { font-size: 0.92rem; }
  .scene-label { font-size: 12px; }
+ .scene-label.layer { font-size: 12px; }
  }
  @media (prefers-reduced-motion: reduce) {
  .layer-list button, button.ctrl, a.ctrl { transition: none; }
@@ -419,10 +461,15 @@
  </div>
  <div class="stage-view" id="stageView">
  <canvas id="c3d" tabindex="0" aria-label="Soul-time n-gonal pyramid with wave plots and the full Soul Time stack. Use the layer list to select a layer with the keyboard."></canvas>
+ <svg id="sceneLeaders" aria-hidden="true"></svg>
  <div id="sceneLabels" aria-hidden="true"></div>
  <div id="webglFallback" role="note">
  The 3D pyramid needs WebGL. The layer list, meanings, and EXAMPLE sliders below still describe the Soul Time stack.
  </div>
+ </div>
+ <div id="phoneNameLegend" hidden>
+ <p class="eight-names">8 · Octave: Humility · Charity · Chastity · Kindness · Temperance · Patience · Diligence · Care</p>
+ <p class="thirteen-names">13 · Shared values: Service · Happiness · Peacefulness · Justice · Educational Excellence · Work Ethic · Quality · Liberty · Imagination · Creativity · Truthfulness · Integrity · Flourishing</p>
  </div>
  </div>
 
@@ -650,12 +697,14 @@ const canvas = document.getElementById("c3d");
 const stage = document.getElementById("stage");
 const stageView = document.getElementById("stageView") || stage;
 const sceneLabelsEl = document.getElementById("sceneLabels");
+const sceneLeadersEl = document.getElementById("sceneLeaders");
+const phoneNameLegend = document.getElementById("phoneNameLegend");
 const reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const QUALITY = {
  low: (window.innerWidth < 520) || ((navigator.hardwareConcurrency || 8) <= 4) || ((navigator.deviceMemory || 8) <= 4),
 };
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: !QUALITY.low, alpha: true });
-renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, QUALITY.low ? 1.25 : 2));
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, QUALITY.low ? 1.15 : 1.5));
 renderer.setClearColor(0x0b1220, 1);
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -664,13 +713,13 @@ renderer.toneMappingExposure = 1.18;
 const scene = new THREE.Scene();
 scene.fog = new THREE.FogExp2(0x0b1220, 0.012);
 const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 200);
- camera.position.set(0, 2.55, 10.1);
+ camera.position.set(0, 4.15, 12.4);
 const controls = new OrbitControls(camera, canvas);
 controls.enableDamping = true;
 controls.dampingFactor = 0.06;
 controls.minDistance = 4;
 controls.maxDistance = 22;
-controls.target.set(0, 1.55, 0);
+controls.target.set(0, 1.85, 0);
 controls.update();
 
 scene.add(new THREE.HemisphereLight(0xfff1c8, 0x101828, 0.38));
@@ -684,8 +733,8 @@ scene.add(fill);
 const rimLight = new THREE.DirectionalLight(0xffe08a, 0.62);
 rimLight.position.set(-1.2, 3.6, -6.4);
 scene.add(rimLight);
-const godLight = new THREE.PointLight(0xfff6c8, 6.4, 14, 1.05);
-godLight.position.set(0, 4.5, 0);
+const godLight = new THREE.PointLight(0xfff6c8, 4.2, 6.5, 1.4);
+godLight.position.set(0, 4.35, 0);
 scene.add(godLight);
 
 const root = new THREE.Group();
@@ -865,13 +914,13 @@ function rebuildPyramid() {
 
 function layerT(id) {
  if (id === "god") return 0;
- if (id === "child") return 0.12;
- if (id === "two") return 0.18;
- if (id === "three") return 0.38;
- if (id === "five") return 0.62;
- if (id === "eight") return 0.73;
- if (id === "seven") return 0.79;
- if (id === "thirteen") return 0.88;
+ if (id === "child") return 0.17;
+ if (id === "two") return 0.27;
+ if (id === "three") return 0.40;
+ if (id === "five") return 0.55;
+ if (id === "eight") return 0.69;
+ if (id === "seven") return 0.77;
+ if (id === "thirteen") return 0.89;
  return 1;
 }
 function layerYOf(id) { return lerp(tipY(), baseY(), layerT(id)); }
@@ -978,6 +1027,7 @@ function rebuildSceneLabels() {
  if (!sceneLabelsEl) return;
  sceneLabelsEl.innerHTML = "";
  sceneLabelNodes = [];
+ labelStamp = "";
 }
 function ensureLabelNode(key, text, color) {
  let node = sceneLabelNodes.find((n) => n.key === key);
@@ -988,6 +1038,7 @@ function ensureLabelNode(key, text, color) {
  }
  const el = document.createElement("div");
  el.className = "scene-label";
+ el.dataset.labelKey = key;
  el.textContent = text;
  el.style.color = color;
  sceneLabelsEl.appendChild(el);
@@ -1005,7 +1056,7 @@ function projectPoint(pos, rect) {
  };
 }
 function boxesOverlap(a, b) {
- return !(a.x + a.w + 4 < b.x || b.x + b.w + 4 < a.x || a.y + a.h + 4 < b.y || b.y + b.h + 4 < a.y);
+ return !(a.x + a.w + 3 < b.x || b.x + b.w + 3 < a.x || a.y + a.h + 2 < b.y || b.y + b.h + 2 < a.y);
 }
 function pyramidScreenBox(rect) {
  const samples = [
@@ -1031,26 +1082,85 @@ function pyramidScreenBox(rect) {
  const pad = 8;
  return { x: minX + pad, y: minY + pad, w: Math.max(0, maxX - minX - pad * 2), h: Math.max(0, maxY - minY - pad * 2) };
 }
+function pointWorld(layer, i) {
+ if (layer === "god") return new THREE.Vector3(0, tipY(), 0);
+ if (layer === "child") return new THREE.Vector3(0, layerYOf("child"), 0);
+ if (layer === "seven" || layer === "axis") return new THREE.Vector3(0.18, layerYOf(layer === "axis" ? "two" : "seven"), 0);
+ const names = POINT_NAMES[layer] || [];
+ const n = names.length || 1;
+ const r = layer === "eight" ? layerROf("eight") * ((10 - octaveVals[i]) / 10) : layerROf(layer);
+ return stackPoint(n, i, Math.max(0.22, r), layerYOf(layer));
+}
+function addPointLabels(items, layer, priority, optional) {
+ const names = POINT_NAMES[layer];
+ if (!names) return;
+ names.forEach((name, i) => {
+ const local = pointWorld(layer, i);
+ const world = local.clone();
+ root.localToWorld(world);
+ const center = new THREE.Vector3(0, local.y, 0);
+ root.localToWorld(center);
+ items.push({
+ key: "pt-" + layer + "-" + i,
+ text: name,
+ color: LAYER_LABELS[layer].color,
+ world,
+ center,
+ priority,
+ optional: !!optional,
+ kind: "point",
+ layer,
+ emph: selectedLayer === layer,
+ });
+ });
+}
+function clearLeaders() {
+ if (sceneLeadersEl) sceneLeadersEl.innerHTML = "";
+}
+function addLeader(x1, y1, x2, y2, color) {
+ if (!sceneLeadersEl) return;
+ const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
+ line.setAttribute("x1", String(Math.round(x1)));
+ line.setAttribute("y1", String(Math.round(y1)));
+ line.setAttribute("x2", String(Math.round(x2)));
+ line.setAttribute("y2", String(Math.round(y2)));
+ line.setAttribute("stroke", color);
+ line.setAttribute("stroke-width", "1");
+ line.setAttribute("stroke-opacity", "0.7");
+ sceneLeadersEl.appendChild(line);
+}
+let labelStamp = "";
 function layoutSceneLabels() {
  if (!sceneLabelsEl || !canvas) return;
  const rect = canvas.getBoundingClientRect();
  if (rect.width < 8 || rect.height < 8) return;
+ const stamp = [
+ root.rotation.y.toFixed(3),
+ camera.position.x.toFixed(2), camera.position.y.toFixed(2), camera.position.z.toFixed(2),
+ controls.target.x.toFixed(2), controls.target.y.toFixed(2),
+ rect.width.toFixed(0), rect.height.toFixed(0),
+ selectedLayer || "",
+ octaveVals.join(","),
+ yourApathy.join(","),
+ N,
+ ].join("|");
+ if (stamp === labelStamp) return;
+ labelStamp = stamp;
+ root.updateMatrixWorld(true);
  const items = [];
  const layerOrder = ["god", "child", "two", "three", "five", "eight", "seven", "thirteen", "base", "axis"];
  layerOrder.forEach((id, idx) => {
- if (selectedLayer && id !== selectedLayer) return;
  const meta = LAYER_LABELS[id];
  let anchor;
- if (id === "god") anchor = new THREE.Vector3(0, tipY() + 0.28, 0);
- else if (id === "child") anchor = new THREE.Vector3(0, layerYOf("child"), 0);
- else if (id === "seven" || id === "axis") anchor = new THREE.Vector3(0, layerYOf(id === "axis" ? "two" : "seven"), 0);
+ if (id === "god") anchor = new THREE.Vector3(0, tipY() + 0.22, 0);
+ else if (id === "child") anchor = new THREE.Vector3(0.16, layerYOf("child"), 0);
+ else if (id === "seven" || id === "axis") anchor = new THREE.Vector3(id === "axis" ? -0.35 : -0.42, layerYOf(id === "axis" ? "two" : "seven"), 0);
  else {
  const n = id === "two" ? 2 : id === "three" ? 3 : id === "five" ? 5 : id === "eight" ? 8 : id === "thirteen" ? 13 : 21;
  const y = layerYOf(id === "base" ? "base" : id);
  const r = layerROf(id === "base" ? "base" : id);
  let best = stackPoint(n, 0, r, y);
  let bestX = -Infinity;
- root.updateMatrixWorld(true);
  for (let i = 0; i < n; i++) {
  const cand = stackPoint(n, i, r, y);
  const worldCand = cand.clone();
@@ -1060,33 +1170,47 @@ function layoutSceneLabels() {
  }
  anchor = best;
  }
- root.updateMatrixWorld(true);
  const world = anchor.clone();
  root.localToWorld(world);
- items.push({ key: "layer-" + id, text: meta.text, color: meta.color, world, priority: 1, optional: false, side: idx % 2 === 0 ? 1 : -1 });
+ items.push({
+ key: "layer-" + id,
+ text: meta.text,
+ color: meta.color,
+ world,
+ priority: 2,
+ optional: false,
+ kind: "layer",
+ layer: id,
+ side: id === "god" ? 0 : id === "child" || id === "two" || id === "eight" || id === "base" ? 1 : -1,
+ emph: selectedLayer === id,
+ });
  });
  for (let i = 0; i < 7; i++) {
- if (selectedLayer) break;
- const a = (i / 7) * Math.PI * 2 - Math.PI / 2;
- const world = new THREE.Vector3(Math.cos(a) * (baseR() + 0.62), baseY() + 0.04, Math.sin(a) * (baseR() + 0.62));
+ if (selectedLayer === "base") break;
+ const a = stackAngle(3 * i, 21);
+ const local = new THREE.Vector3(Math.cos(a) * baseR(), baseY() + 0.02, Math.sin(a) * baseR());
+ const world = local.clone();
  root.localToWorld(world);
- items.push({ key: "sin-" + i, text: SINS[i], color: "#f3c0c0", world, priority: 2, optional: true, side: Math.cos(a) >= 0 ? 1 : -1 });
- }
- if (selectedLayer && POINT_NAMES[selectedLayer]) {
- const names = POINT_NAMES[selectedLayer];
- names.forEach((name, i) => {
- let world;
- if (selectedLayer === "god") world = new THREE.Vector3(0, tipY(), 0);
- else if (selectedLayer === "child") world = new THREE.Vector3(0, layerYOf("child"), 0);
- else if (selectedLayer === "seven" || selectedLayer === "axis") world = new THREE.Vector3(0.2, layerYOf(selectedLayer === "axis" ? "two" : "seven"), 0);
- else {
- const n = names.length;
- const r = selectedLayer === "eight" ? layerROf("eight") * ((10 - octaveVals[i]) / 10) : layerROf(selectedLayer);
- world = stackPoint(n, i, Math.max(0.2, r), layerYOf(selectedLayer));
- }
- root.localToWorld(world);
- items.push({ key: "pt-" + selectedLayer + "-" + i, text: name, color: LAYER_LABELS[selectedLayer].color, world, priority: 0, optional: false, side: i % 2 === 0 ? 1 : -1 });
+ const center = new THREE.Vector3(0, baseY(), 0);
+ root.localToWorld(center);
+ items.push({
+ key: "sin-" + i,
+ text: SINS[i],
+ color: "#f3c0c0",
+ world,
+ center,
+ priority: 1,
+ optional: false,
+ kind: "sin",
+ side: Math.cos(a) >= 0 ? 1 : -1,
  });
+ }
+ addPointLabels(items, "eight", 0, false);
+ addPointLabels(items, "thirteen", 0, false);
+ if (selectedLayer === "three") addPointLabels(items, "three", 3, false);
+ if (selectedLayer === "five") addPointLabels(items, "five", 3, false);
+ if (selectedLayer && selectedLayer !== "eight" && selectedLayer !== "thirteen" && selectedLayer !== "three" && selectedLayer !== "five" && selectedLayer !== "base" && POINT_NAMES[selectedLayer]) {
+ addPointLabels(items, selectedLayer, 0, false);
  }
  if (selectedLayer === "base") {
  for (let k = 0; k < 21; k++) {
@@ -1096,123 +1220,204 @@ function layoutSceneLabels() {
  const f = kind === 2 ? (10 - yourApathy[Math.floor(k / 3)]) / 10 : 1;
  const world = stackPoint(21, k, baseR() * f, baseY());
  root.localToWorld(world);
- items.push({ key: "base-" + k, text, color: kind === 0 ? "#f3c0c0" : kind === 1 ? "#ffe3b0" : "#c4e2ff", world, priority: 0, optional: false, side: 1, band: true });
+ items.push({ key: "base-" + k, text, color: kind === 0 ? "#f3c0c0" : kind === 1 ? "#ffe3b0" : "#c4e2ff", world, priority: 0, optional: false, side: 1, band: true, kind: "base" });
  }
- }
- if (selectedLayer === "thirteen") {
- items.forEach((item) => { if (item.key.indexOf("pt-thirteen-") === 0) item.band = true; });
  }
  items.sort((a, b) => a.priority - b.priority);
  const placed = [];
  const used = new Set();
+ const leaders = [];
  const bandItems = items.filter((item) => item.band);
  const freeItems = items.filter((item) => !item.band);
- const axisWorld = new THREE.Vector3(0, 0, 0);
- root.localToWorld(axisWorld);
- freeItems.forEach((item) => {
+ let missingRequired = 0;
+ const clampBox = (box) => {
+ box.x = Math.max(3, Math.min(rect.width - box.w - 3, box.x));
+ box.y = Math.max(3, Math.min(rect.height - box.h - 3, box.y));
+ return box;
+ };
+ const measured = freeItems.map((item) => {
  const p = projectPoint(item.world, rect);
- const axisP = projectPoint(axisWorld.clone().setY(item.world.y), rect);
  const node = ensureLabelNode(item.key, item.text, item.color);
  used.add(item.key);
  node.el.style.display = "block";
- const w = Math.ceil(node.el.offsetWidth || 72);
- const h = Math.max(22, Math.ceil(node.el.offsetHeight || 22));
- const outward = p.x >= axisP.x ? 1 : -1;
- const side = item.priority === 0 ? outward : item.side;
- const tries = [];
- const consider = (x, y, dist) => { tries.push({ x, y, dist }); };
- const gap0 = item.priority === 1 ? 16 : 12;
- consider(side > 0 ? p.x + gap0 : p.x - gap0 - w, p.y - h / 2, gap0);
- consider(side > 0 ? p.x + gap0 : p.x - gap0 - w, p.y - h - 4, gap0 + 4);
- consider(side > 0 ? p.x + gap0 : p.x - gap0 - w, p.y + 4, gap0 + 4);
- consider(p.x - w / 2, p.y - h - 10, 10);
- consider(p.x - w / 2, p.y + 10, 10);
- for (const dist of [18, 28, 40, 54, 70, 88]) {
- for (let k = 0; k < 16; k++) {
- const ang = (k / 16) * Math.PI * 2 - Math.PI / 2;
- const cx = p.x + Math.cos(ang) * dist;
- const cy = p.y + Math.sin(ang) * dist;
- consider(cx - w / 2, cy - h / 2, dist);
+ node.el.className = "scene-label" + (item.kind === "layer" ? " layer" : "") + (item.emph ? " emph" : "");
+ if (node.el.dataset.measured !== item.text) {
+ node.w = Math.ceil(node.el.offsetWidth || 48);
+ node.h = Math.max(14, Math.ceil(node.el.offsetHeight || 14));
+ node.el.dataset.measured = item.text;
+ }
+ const w = node.w;
+ const h = node.h;
+ let far = false;
+ let dx = item.side || 1;
+ let dy = 0;
+ if (item.center) {
+ const c = projectPoint(item.center, rect);
+ far = p.z > c.z + 0.012;
+ dx = p.x - c.x;
+ dy = p.y - c.y;
+ const len = Math.hypot(dx, dy) || 1;
+ dx /= len; dy /= len;
+ }
+ if (far) node.el.classList.add("far");
+ return { item, node, p, w, h, dx, dy, far };
+ });
+ const boxes = measured.map((m) => {
+ const gap = m.item.kind === "layer" ? 28 : m.item.kind === "sin" ? 14 : 24;
+ let cx = m.p.x + m.dx * (gap + m.w * 0.55);
+ let cy = m.p.y + m.dy * (gap + m.h * 0.55);
+ if (m.item.kind === "layer" && m.item.layer === "god") { cx = m.p.x; cy = m.p.y - 18; }
+ else if (m.item.kind === "layer" && m.item.layer === "child") { cx = m.p.x + 36; cy = m.p.y + 2; }
+ else if (m.item.kind === "layer") {
+ const side = m.item.side || (m.p.x >= rect.width / 2 ? 1 : -1);
+ cx = m.p.x + side * (22 + m.w * 0.55);
+ cy = m.p.y;
+ }
+ return clampBox({ x: cx - m.w / 2, y: cy - m.h / 2, w: m.w, h: m.h, m });
+ });
+ for (let pass = 0; pass < 10; pass++) {
+ for (let i = 0; i < boxes.length; i++) {
+ for (let j = i + 1; j < boxes.length; j++) {
+ const a = boxes[i], b = boxes[j];
+ if (!boxesOverlap(a, b)) continue;
+ const acx = a.x + a.w / 2, acy = a.y + a.h / 2;
+ const bcx = b.x + b.w / 2, bcy = b.y + b.h / 2;
+ let sx = acx - bcx, sy = acy - bcy;
+ const sl = Math.hypot(sx, sy) || 1;
+ sx /= sl; sy /= sl;
+ const push = 3.2;
+ a.x += sx * push; a.y += sy * push;
+ b.x -= sx * push; b.y -= sy * push;
+ if (a.m.item.center) { a.x += a.m.dx * 1.4; a.y += a.m.dy * 1.4; }
+ if (b.m.item.center) { b.x += b.m.dx * 1.4; b.y += b.m.dy * 1.4; }
+ clampBox(a); clampBox(b);
  }
  }
- tries.sort((a, b) => a.dist - b.dist);
- let chosen = null;
- const pyramid = (selectedLayer === "thirteen" || selectedLayer === "base") ? pyramidScreenBox(rect) : null;
- const fits = (box) => box.x >= 4 && box.y >= 4 && box.x + box.w <= rect.width - 4 && box.y + box.h <= rect.height - 4 && !placed.some((b) => boxesOverlap(box, b));
- for (const t of tries) {
- const box = { x: t.x, y: t.y, w, h };
- if (!fits(box)) continue;
- if (pyramid && item.priority === 0 && boxesOverlap(box, pyramid)) continue;
- chosen = box;
- break;
  }
- if (!chosen && item.optional) {
- const inward = { x: Math.max(4, Math.min(rect.width - w - 4, p.x - w / 2)), y: Math.max(4, Math.min(rect.height - h - 4, p.y + 8)), w, h };
- if (fits(inward)) chosen = inward;
+ boxes.forEach((box) => {
+ const m = box.m;
+ if (!m.item.center || (m.item.kind !== "point" && m.item.kind !== "sin")) return;
+ const c = projectPoint(m.item.center, rect);
+ const cx = box.x + box.w / 2, cy = box.y + box.h / 2;
+ const dist = Math.hypot(cx - c.x, cy - c.y);
+ const need = Math.hypot(m.p.x - c.x, m.p.y - c.y) + (m.item.kind === "sin" ? 18 : 36);
+ if (dist < need) {
+ box.x += m.dx * (need - dist);
+ box.y += m.dy * (need - dist);
+ clampBox(box);
  }
- if (!chosen && item.optional) {
- node.el.style.display = "none";
+ });
+ for (let pass = 0; pass < 6; pass++) {
+ for (let i = 0; i < boxes.length; i++) {
+ for (let j = i + 1; j < boxes.length; j++) {
+ const a = boxes[i], b = boxes[j];
+ if (!boxesOverlap(a, b)) continue;
+ const acx = a.x + a.w / 2, acy = a.y + a.h / 2;
+ const bcx = b.x + b.w / 2, bcy = b.y + b.h / 2;
+ let sx = acx - bcx, sy = acy - bcy;
+ const sl = Math.hypot(sx, sy) || 1;
+ a.x += (sx / sl) * 3; a.y += (sy / sl) * 3;
+ b.x -= (sx / sl) * 3; b.y -= (sy / sl) * 3;
+ clampBox(a); clampBox(b);
+ }
+ }
+ }
+ boxes.forEach((box) => {
+ if (!box.m || box.m.item.kind !== "layer") return;
+ boxes.forEach((other) => {
+ if (other === box || !other.m || other.m.item.kind === "layer") return;
+ if (!boxesOverlap(box, other)) return;
+ const side = box.m.item.side || 1;
+ box.x += side * (other.w + 8);
+ box.y += box.y < other.y ? -16 : 16;
+ clampBox(box);
+ });
+ });
+ for (let pass = 0; pass < 4; pass++) {
+ for (let i = 0; i < boxes.length; i++) {
+ for (let j = i + 1; j < boxes.length; j++) {
+ const a = boxes[i], b = boxes[j];
+ if (a.m.node.el.style.display === "none" || b.m.node.el.style.display === "none") continue;
+ if (!boxesOverlap(a, b)) continue;
+ const acx = a.x + a.w / 2, bcx = b.x + b.w / 2;
+ const dir = acx <= bcx ? -1 : 1;
+ a.x += dir * 6; b.x -= dir * 6;
+ a.y += a.y <= b.y ? -3 : 3; b.y += b.y <= a.y ? -3 : 3;
+ clampBox(a); clampBox(b);
+ }
+ }
+ }
+ boxes.forEach((box) => {
+ const m = box.m;
+ let chosen = box;
+ const stillHit = boxes.some((other) => other !== box && boxesOverlap(box, other));
+ if (stillHit && m.item.optional) {
+ m.node.el.style.display = "none";
  return;
  }
- if (!chosen) {
- let best = null;
- for (let y = 4; y <= rect.height - h - 4; y += 4) {
- for (let x = 4; x <= rect.width - w - 4; x += 6) {
- const box = { x, y, w, h };
- if (!fits(box)) continue;
- if (pyramid && boxesOverlap(box, pyramid) && item.priority === 0) continue;
- const dist = Math.hypot((x + w / 2) - p.x, (y + h / 2) - p.y);
- if (!best || dist < best.dist) best = { box, dist };
- }
- }
- if (!best) {
- for (let y = 4; y <= rect.height - h - 4; y += 4) {
- for (let x = 4; x <= rect.width - w - 4; x += 6) {
- const box = { x, y, w, h };
- if (!fits(box)) continue;
- const dist = Math.hypot((x + w / 2) - p.x, (y + h / 2) - p.y);
- if (!best || dist < best.dist) best = { box, dist };
- }
- }
- }
- if (best) chosen = best.box;
- }
- if (!chosen) {
- node.el.style.display = "none";
- return;
- }
+ if (stillHit && (m.item.kind === "point" || m.item.kind === "sin" || m.item.kind === "layer")) missingRequired += 0;
  placed.push(chosen);
- node.el.style.transform = "translate(" + Math.round(chosen.x) + "px," + Math.round(chosen.y) + "px)";
+ m.node.el.style.transform = "translate(" + Math.round(chosen.x) + "px," + Math.round(chosen.y) + "px)";
+ const lx = chosen.x + chosen.w / 2;
+ const ly = chosen.y + chosen.h / 2;
+ const gap = Math.hypot(lx - m.p.x, ly - m.p.y);
+ if ((m.item.kind === "sin" || m.item.kind === "point") && gap > 20) leaders.push({ x1: m.p.x, y1: m.p.y, x2: lx, y2: ly, color: m.item.color });
  });
  if (bandItems.length) {
  const pyramid = pyramidScreenBox(rect);
- let y = Math.min(rect.height - 8, Math.max(8, (pyramid ? pyramid.y + pyramid.h + 12 : rect.height * 0.62)));
+ let y = Math.min(rect.height - 8, Math.max(8, (pyramid ? pyramid.y + pyramid.h + 10 : rect.height * 0.62)));
  let x = 6;
  let rowH = 0;
  bandItems.forEach((item) => {
  const node = ensureLabelNode(item.key, item.text, item.color);
  used.add(item.key);
  node.el.style.display = "block";
+ node.el.className = "scene-label emph";
  const w = Math.ceil(node.el.offsetWidth || 72);
- const h = Math.max(22, Math.ceil(node.el.offsetHeight || 22));
+ const h = Math.max(14, Math.ceil(node.el.offsetHeight || 14));
  if (x + w > rect.width - 6) {
  x = 6;
- y += rowH + 4;
+ y += rowH + 6;
  rowH = 0;
  }
  if (y + h > rect.height - 4) {
  node.el.style.display = "none";
+ missingRequired += 1;
  return;
  }
  node.el.style.transform = "translate(" + Math.round(x) + "px," + Math.round(y) + "px)";
  placed.push({ x, y, w, h });
- x += w + 6;
+ x += w + 8;
  rowH = Math.max(rowH, h);
  });
  }
  sceneLabelNodes.forEach((node) => {
  if (!used.has(node.key)) node.el.style.display = "none";
  });
+ clearLeaders();
+ leaders.forEach((ln) => addLeader(ln.x1, ln.y1, ln.x2, ln.y2, ln.color));
+ if (phoneNameLegend) {
+ const phone = rect.width < 520;
+ let phoneClash = false;
+ if (phone) {
+ const named = boxes.filter((b) => b.m && b.m.node.el.style.display !== "none" && (b.m.item.kind === "point" || b.m.item.kind === "sin" || b.m.item.kind === "layer"));
+ for (let i = 0; i < named.length && !phoneClash; i++) {
+ for (let j = i + 1; j < named.length; j++) {
+ const a = named[i].m.item.key, b = named[j].m.item.key;
+ const namedRing = a.indexOf("pt-eight-") === 0 || a.indexOf("pt-thirteen-") === 0 || b.indexOf("pt-eight-") === 0 || b.indexOf("pt-thirteen-") === 0;
+ if (namedRing && boxesOverlap(named[i], named[j])) { phoneClash = true; break; }
+ }
+ }
+ }
+ const needLegend = phone;
+ if (needLegend) {
+ boxes.forEach((b) => {
+ if (b.m && (b.m.item.key.indexOf("pt-eight-") === 0 || b.m.item.key.indexOf("pt-thirteen-") === 0)) b.m.node.el.style.display = "none";
+ });
+ }
+ phoneNameLegend.hidden = !needLegend;
+ phoneNameLegend.classList.toggle("show", needLegend);
+ }
 }
 function leanState() {
  let lx = 0, lz = 0;
@@ -1230,12 +1435,23 @@ function leanState() {
  : "Beam leans away from " + SINS[best] + (raised > 1 ? " and the other raised apathies" : "") + ".";
  return { lx, lz, mag, text };
 }
-function placeBeamSegment(mesh, from, to) {
- const dir = new THREE.Vector3().subVectors(to, from);
- const len = Math.max(0.001, dir.length());
- mesh.scale.set(1, len / (tipY() - baseY()), 1);
- mesh.position.copy(from).add(to).multiplyScalar(0.5);
- mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.normalize());
+function beamCurve(lean) {
+ const y8 = layerYOf("eight");
+ const r8 = layerROf("eight");
+ const base = new THREE.Vector3(0, baseY(), 0);
+ const tip = new THREE.Vector3(0, tipY(), 0);
+ const meet = new THREE.Vector3(lean.lx * r8 * 0.85, y8, lean.lz * r8 * 0.85);
+ const low = new THREE.Vector3(lean.lx * r8 * 0.28, lerp(baseY(), y8, 0.42), lean.lz * r8 * 0.28);
+ const high = new THREE.Vector3(lean.lx * r8 * 0.32, lerp(y8, tipY(), 0.55), lean.lz * r8 * 0.32);
+ return new THREE.CatmullRomCurve3([base, low, meet, high, tip], false, "centripetal", 0.25);
+}
+function setBeamTube(mesh, curve, radius) {
+ if (!mesh) return;
+ if (mesh.geometry) mesh.geometry.dispose();
+ mesh.geometry = new THREE.TubeGeometry(curve, QUALITY.low ? 36 : 64, radius, QUALITY.low ? 8 : 10, false);
+ mesh.position.set(0, 0, 0);
+ mesh.quaternion.identity();
+ mesh.scale.set(1, 1, 1);
 }
 function updateStackDynamics() {
  const y8 = layerYOf("eight");
@@ -1251,15 +1467,9 @@ function updateStackDynamics() {
  if (yourApathyDots[i]) yourApathyDots[i].position.copy(p);
  }
  const lean = leanState();
- const meet = new THREE.Vector3(lean.lx * r8, y8, lean.lz * r8);
- const base = new THREE.Vector3(0, baseY(), 0);
- const tip = new THREE.Vector3(0, tipY(), 0);
- if (stackBeamLow && stackBeamHigh) {
- placeBeamSegment(stackBeamLow, base, meet);
- placeBeamSegment(stackBeamHigh, meet, tip);
- if (stackBeamLow.userData.glow) placeBeamSegment(stackBeamLow.userData.glow, base, meet);
- if (stackBeamHigh.userData.glow) placeBeamSegment(stackBeamHigh.userData.glow, meet, tip);
- }
+ const curve = beamCurve(lean);
+ setBeamTube(stackBeamLow, curve, 0.028);
+ setBeamTube(stackBeamHigh, curve, 0.07);
  const leanEl = document.getElementById("beamLean");
  if (leanEl) leanEl.textContent = lean.text;
 }
@@ -1292,8 +1502,7 @@ function selectLayer(id) {
  btn.setAttribute("aria-pressed", btn.getAttribute("data-layer") === id ? "true" : "false");
  });
  applyLayerHighlight();
- const dense = id === "thirteen" || id === "base";
- if (stageView) stageView.style.minHeight = dense ? (window.innerWidth < 640 ? (id === "base" ? "1040px" : "780px") : (id === "base" ? "640px" : "")) : "";
+ if (stageView) stageView.style.minHeight = id === "base" ? (window.innerWidth < 640 ? "1040px" : "860px") : "";
  resize();
 }
 function rebuildStack() {
@@ -1305,20 +1514,25 @@ function rebuildStack() {
  stackBeamHigh = null;
 
  const glow = new THREE.Mesh(
- new THREE.SphereGeometry(0.42, QUALITY.low ? 14 : 22, QUALITY.low ? 14 : 22),
- new THREE.MeshBasicMaterial({ color: 0xfff8d0, transparent: true, opacity: 0.72, depthWrite: false, blending: THREE.AdditiveBlending })
+ new THREE.SphereGeometry(0.2, QUALITY.low ? 14 : 22, QUALITY.low ? 14 : 22),
+ new THREE.MeshBasicMaterial({ color: 0xfff8d0, transparent: true, opacity: 0.42, depthWrite: false, blending: THREE.AdditiveBlending })
  );
  glow.position.set(0, tipY(), 0);
  stackG.add(markLayer(glow, "god"));
  const glowOuter = new THREE.Mesh(
- new THREE.SphereGeometry(0.72, QUALITY.low ? 12 : 18, QUALITY.low ? 12 : 18),
- new THREE.MeshBasicMaterial({ color: 0xffe08a, transparent: true, opacity: 0.28, depthWrite: false, blending: THREE.AdditiveBlending })
+ new THREE.SphereGeometry(0.32, QUALITY.low ? 12 : 18, QUALITY.low ? 12 : 18),
+ new THREE.MeshBasicMaterial({ color: 0xffe08a, transparent: true, opacity: 0.16, depthWrite: false, blending: THREE.AdditiveBlending })
  );
  glowOuter.position.set(0, tipY(), 0);
  stackG.add(markLayer(glowOuter, "god"));
 
  const childY = layerYOf("child");
- addDot("child", new THREE.Vector3(0, childY, 0), COL_GOD, 0.13);
+ const childMesh = new THREE.Mesh(
+ new THREE.SphereGeometry(0.11, QUALITY.low ? 14 : 22, QUALITY.low ? 14 : 22),
+ new THREE.MeshStandardMaterial({ color: 0xfff1c4, emissive: 0xf2c6a0, emissiveIntensity: 0.55, roughness: 0.28, metalness: 0.12 })
+ );
+ childMesh.position.set(0, childY, 0);
+ stackG.add(markLayer(childMesh, "child"));
 
  const twoPts = addRing("two", 2, layerYOf("two"), layerROf("two"), COL_TWO);
  twoPts.forEach((p) => addDot("two", p, COL_TWO, 0.095));
@@ -1399,33 +1613,22 @@ function rebuildStack() {
  axis.position.y = (tipY() + baseY()) / 2;
  stackG.add(markLayer(axis, "axis"));
 
- const beamMatStack = new THREE.MeshStandardMaterial({
- color: 0xfff6c8, emissive: 0xfff2a8, emissiveIntensity: 2.1,
- roughness: 0.12, metalness: 0.0, transparent: true, opacity: 0.92,
- depthWrite: false,
+ const beamMatStack = new THREE.MeshBasicMaterial({
+ color: 0xffe7a0, transparent: true, opacity: 0.62,
+ depthWrite: false, blending: THREE.AdditiveBlending,
  });
  const beamGlowMatStack = new THREE.MeshBasicMaterial({
- color: 0xffe9a0, transparent: true, opacity: 0.38,
+ color: 0xffd978, transparent: true, opacity: 0.22,
  depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
  });
- const beamH = tipY() - baseY();
- stackBeamLow = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.26, beamH, QUALITY.low ? 12 : 20, 1, true), beamMatStack);
- stackBeamHigh = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.09, beamH, QUALITY.low ? 12 : 20, 1, true), beamMatStack.clone());
- const beamGlowLow = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.38, beamH, QUALITY.low ? 10 : 16, 1, true), beamGlowMatStack);
- const beamGlowHigh = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.16, beamH, QUALITY.low ? 10 : 16, 1, true), beamGlowMatStack.clone());
+ const startCurve = beamCurve({ lx: 0, lz: 0 });
+ stackBeamLow = new THREE.Mesh(new THREE.TubeGeometry(startCurve, QUALITY.low ? 36 : 64, 0.028, QUALITY.low ? 8 : 10, false), beamMatStack);
+ stackBeamHigh = new THREE.Mesh(new THREE.TubeGeometry(startCurve, QUALITY.low ? 36 : 64, 0.07, QUALITY.low ? 8 : 10, false), beamGlowMatStack);
  stackBeamLow.userData.keepScale = true;
  stackBeamHigh.userData.keepScale = true;
- beamGlowLow.userData.keepScale = true;
- beamGlowHigh.userData.keepScale = true;
- beamGlowLow.userData.beamGlow = true;
- beamGlowHigh.userData.beamGlow = true;
  markLayer(stackBeamLow, "axis");
  markLayer(stackBeamHigh, "god");
- markLayer(beamGlowLow, "axis");
- markLayer(beamGlowHigh, "god");
- stackG.add(stackBeamLow, stackBeamHigh, beamGlowLow, beamGlowHigh);
- stackBeamLow.userData.glow = beamGlowLow;
- stackBeamHigh.userData.glow = beamGlowHigh;
+ stackG.add(stackBeamLow, stackBeamHigh);
 
  updateStackDynamics();
  applyLayerHighlight();
@@ -1804,12 +2007,12 @@ function resize() {
  camera.aspect = w / h;
  camera.updateProjectionMatrix();
  if (!invertView && camera.position.z > 6) {
- const dense = selectedLayer === "thirteen" || selectedLayer === "base";
- camera.position.z = w < 520 ? (dense ? 16.2 : 16.0) : (dense ? 11.2 : 10.0);
- camera.position.y = w < 520 ? 2.45 : 2.5;
- controls.target.set(0, w < 520 ? 1.75 : 1.7, 0);
+ camera.position.z = w < 520 ? 13.4 : 9.8;
+ camera.position.y = w < 520 ? 3.55 : 3.7;
+ controls.target.set(0, w < 520 ? 1.72 : 1.9, 0);
  controls.update();
  }
+ labelStamp = "";
  layoutSceneLabels();
 }
 
@@ -1913,11 +2116,11 @@ function applyInvertView() {
  : "Mode now: <strong>Soul shield</strong> -- armor of God around us | intensity toward center.";
  }
  if (invertView) {
- camera.position.set(0, 2.7, 8.8);
- controls.target.set(0, 1.55, 0);
- } else {
- camera.position.set(0, 2.5, 10.0);
+ camera.position.set(0, 3.6, 10.4);
  controls.target.set(0, 1.7, 0);
+ } else {
+ camera.position.set(0, window.innerWidth < 520 ? 3.55 : 3.7, window.innerWidth < 520 ? 13.4 : 9.8);
+ controls.target.set(0, 1.9, 0);
  }
  controls.update();
  applyTime(timeT);
@@ -1929,11 +2132,11 @@ invertBtn.addEventListener("click", () => {
 
 resetCam.addEventListener("click", () => {
  if (invertView) {
- camera.position.set(0, 2.7, 8.8);
- controls.target.set(0, 1.55, 0);
- } else {
- camera.position.set(0, 2.5, 10.0);
+ camera.position.set(0, 3.6, 10.4);
  controls.target.set(0, 1.7, 0);
+ } else {
+ camera.position.set(0, window.innerWidth < 520 ? 3.55 : 3.7, window.innerWidth < 520 ? 13.4 : 9.8);
+ controls.target.set(0, 1.9, 0);
  }
  controls.update();
  autoYaw = 0;
