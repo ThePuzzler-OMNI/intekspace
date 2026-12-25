@@ -43,6 +43,7 @@ test('mirror carries the approved full-stack layers and EXAMPLE sliders', () => 
     'Care as the eighth note',
     'Reset EXAMPLE values',
     'Beam straight: the base is even.',
+    'The stack beam is an EXAMPLE. It is separate from the soul beam named in the status chip, which stays off unless there is a real 10.',
   ]) {
     assert.equal(mirror.includes(text), true, 'missing ' + text);
   }
