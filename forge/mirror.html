@@ -28,6 +28,19 @@
  --pair-b: #e8a0c0;
  --border: rgba(212, 175, 55, 0.35);
  --warn: #e8b86d;
+ --god: #fff6c8;
+ --child: #fff6c8;
+ --two: #f2c6a0;
+ --three: #8fc7ff;
+ --five: #7fd6e8;
+ --eight: #d3b0f0;
+ --thirteen: #9fb4ff;
+ --axis: #ffe08a;
+ --seven: #a8e6cc;
+ --sin: #c45c5c;
+ --their: #e8b86d;
+ --your: #5b9fd4;
+ --beam: #fff2a8;
  --sans: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
  }
  * { box-sizing: border-box; }
@@ -205,6 +218,118 @@
  .view-pref .modes { color: var(--ink); margin-top: 0.35rem; }
  .view-pref .thanks { color: var(--virtue); margin-top: 0.4rem; }
  #viewChip.invert { color: #fff8d0; border-color: var(--gold); }
+
+ .stack-panel {
+ background: var(--navy-2);
+ border: 1px solid var(--border);
+ border-radius: 14px;
+ padding: 0.8rem 0.9rem;
+ display: grid;
+ gap: 0.7rem;
+ }
+ .stack-panel h2 {
+ margin: 0;
+ font-size: 0.98rem;
+ color: var(--gold);
+ font-weight: 650;
+ }
+ .stack-panel p, .stack-note, .layer-explain, .beam-lean {
+ margin: 0;
+ font-size: 0.86rem;
+ line-height: 1.45;
+ color: var(--ink);
+ }
+ .stack-note, .beam-lean { color: var(--muted); }
+ .layer-list {
+ list-style: none;
+ margin: 0;
+ padding: 0;
+ display: grid;
+ gap: 0.35rem;
+ }
+ .layer-list button {
+ width: 100%;
+ text-align: left;
+ appearance: none;
+ border: 1px solid var(--border);
+ background: var(--navy-3);
+ color: var(--ink);
+ font: inherit;
+ font-size: 0.84rem;
+ line-height: 1.35;
+ padding: 0.5rem 0.65rem;
+ border-radius: 10px;
+ cursor: pointer;
+ display: grid;
+ grid-template-columns: 0.7rem minmax(0, 1fr);
+ gap: 0.55rem;
+ align-items: start;
+ }
+ .layer-list button:focus-visible {
+ outline: 2px solid var(--gold);
+ outline-offset: 2px;
+ }
+ .layer-list button[aria-pressed="true"] {
+ background: var(--gold-soft);
+ border-color: var(--gold);
+ }
+ .layer-swatch {
+ width: 0.7rem;
+ height: 0.7rem;
+ border-radius: 50%;
+ margin-top: 0.28rem;
+ box-shadow: 0 0 0 1px rgba(11,18,32,0.8);
+ }
+ .layer-list strong { display: block; font-weight: 650; }
+ .layer-list span.subline { display: block; color: var(--muted); font-size: 0.78rem; }
+ .layer-explain {
+ border-left: 3px solid var(--gold);
+ padding: 0.15rem 0 0.15rem 0.65rem;
+ }
+ .slider-grid { display: grid; gap: 0.55rem; }
+ .slider-row {
+ display: grid;
+ grid-template-columns: minmax(0, 1fr) auto;
+ gap: 0.2rem 0.55rem;
+ align-items: center;
+ }
+ .slider-row label { font-size: 0.82rem; color: var(--ink); min-width: 0; }
+ .slider-row .ex-val {
+ font-variant-numeric: tabular-nums;
+ font-size: 0.78rem;
+ color: var(--gold);
+ min-width: 5.6rem;
+ text-align: right;
+ }
+ .slider-row input[type="range"] {
+ grid-column: 1 / span 2;
+ width: 100%;
+ min-width: 0;
+ height: 32px;
+ }
+ .slider-row.apathy input[type="range"] { accent-color: var(--your); }
+ .slider-row.octave input[type="range"] { accent-color: var(--eight); }
+ .base-keys { display: flex; flex-wrap: wrap; gap: 0.55rem 0.9rem; font-size: 0.8rem; color: var(--ink); }
+ .base-keys span { display: inline-flex; align-items: center; gap: 0.35rem; }
+ .key-sin, .key-their, .key-your { width: 0.7rem; height: 0.7rem; display: inline-block; }
+ .key-sin { background: var(--sin); border-radius: 2px; }
+ .key-their { background: var(--their); transform: rotate(45deg); }
+ .key-your { background: var(--your); border-radius: 50%; }
+ #webglFallback {
+ display: none;
+ padding: 0.85rem;
+ color: var(--ink);
+ font-size: 0.86rem;
+ line-height: 1.45;
+ }
+ #webglFallback.show { display: block; }
+ @media (max-width: 640px) {
+ .stage, #c3d { min-height: 440px; }
+ .layer-list button { font-size: 0.82rem; }
+ }
+ @media (prefers-reduced-motion: reduce) {
+ .layer-list button, button.ctrl, a.ctrl { transition: none; }
+ }
 </style>
   <script defer src="/_vercel/insights/script.js"></script>
 </head>
@@ -260,8 +385,34 @@
  <span class="chip" id="missionRead">mission bubble | ambient</span>
  <span class="chip" id="viewChip">view | soul shield</span>
  </div>
- <canvas id="c3d" aria-label="Soul-time n-gonal pyramid with wave plots"></canvas>
+ <canvas id="c3d" tabindex="0" aria-label="Soul-time n-gonal pyramid with wave plots and the full Soul Time stack. Use the layer list to select a layer with the keyboard."></canvas>
+ <div id="webglFallback" role="note">
+ The 3D pyramid needs WebGL. The layer list, meanings, and EXAMPLE sliders below still describe the Soul Time stack.
  </div>
+ </div>
+
+ <section class="stack-panel" id="stackPanel" aria-labelledby="stackHeading">
+ <h2 id="stackHeading">Soul Time stack</h2>
+ <p class="stack-note">Fibonacci layers: 1 · 1 · 2 · 3 · 5 · 8 · 13 · 21. 7 and 11 stay as the center and the axis, outside the sequence. Upper layers keep edge 1 to center 10. The base sits at 0.</p>
+ <ul class="layer-list" id="layerList">
+ <li><button type="button" data-layer="god" aria-pressed="false"><i class="layer-swatch" style="background:#fff6c8" aria-hidden="true"></i><span><strong>1 · God</strong><span class="subline">the point, 10</span></span></button></li>
+ <li><button type="button" data-layer="child" aria-pressed="false"><i class="layer-swatch" style="background:#fff6c8" aria-hidden="true"></i><span><strong>1 · Child</strong><span class="subline">aligned to God</span></span></button></li>
+ <li><button type="button" data-layer="two" aria-pressed="false"><i class="layer-swatch" style="background:#f2c6a0" aria-hidden="true"></i><span><strong>2 · Mother · Father</strong><span class="subline">joined under God</span></span></button></li>
+ <li><button type="button" data-layer="three" aria-pressed="false"><i class="layer-swatch" style="background:#8fc7ff" aria-hidden="true"></i><span><strong>3 · Mission</strong><span class="subline">Creator · Mission · Reality</span></span></button></li>
+ <li><button type="button" data-layer="five" aria-pressed="false"><i class="layer-swatch" style="background:#7fd6e8" aria-hidden="true"></i><span><strong>5 · PAINE gardens</strong><span class="subline">Puzzler · Adam · Israel · Ender · Eve</span></span></button></li>
+ <li><button type="button" data-layer="eight" aria-pressed="false"><i class="layer-swatch" style="background:#d3b0f0" aria-hidden="true"></i><span><strong>8 · Octave</strong><span class="subline">Humility · Charity · Chastity · Kindness · Temperance · Patience · Diligence · Care</span></span></button></li>
+ <li><button type="button" data-layer="thirteen" aria-pressed="false"><i class="layer-swatch" style="background:#9fb4ff" aria-hidden="true"></i><span><strong>13 · Shared values</strong><span class="subline">Service · Happiness · Peacefulness · Justice · Educational Excellence · Work Ethic · Quality · Liberty · Imagination · Creativity · Truthfulness · Integrity · Flourishing</span></span></button></li>
+ <li><button type="button" data-layer="base" aria-pressed="false"><i class="layer-swatch" style="background:#d4af37" aria-hidden="true"></i><span><strong>21 · Base, at 0</strong><span class="subline">Pride · Greed · Lust · Envy · Gluttony · Wrath · Sloth, three points each</span></span></button></li>
+ <li><button type="button" data-layer="seven" aria-pressed="false"><i class="layer-swatch" style="background:#a8e6cc" aria-hidden="true"></i><span><strong>7 · Center</strong><span class="subline">God-mirror, outside the Fibonacci sequence</span></span></button></li>
+ <li><button type="button" data-layer="axis" aria-pressed="false"><i class="layer-swatch" style="background:#ffe08a" aria-hidden="true"></i><span><strong>11 · Axis</strong><span class="subline">love God + ten, outside the Fibonacci sequence</span></span></button></li>
+ </ul>
+ <div class="layer-explain" id="layerExplain" role="status" aria-live="polite">Select a layer to read what it means. You can tap a layer in the pyramid, or use this list with touch or the keyboard.</div>
+ <div class="base-keys" aria-label="Base point shapes">
+ <span><i class="key-sin" aria-hidden="true"></i> Their sin</span>
+ <span><i class="key-their" aria-hidden="true"></i> Their apathy</span>
+ <span><i class="key-your" aria-hidden="true"></i> Your apathy</span>
+ </div>
+ </section>
 
  <div class="controls" aria-label="Time and geometry controls">
  <div class="row">
@@ -279,6 +430,7 @@
  <option value="8">8 | octave (God in sound)</option>
  <option value="11">11 | beta lenses</option>
  <option value="13">13 | letter values</option>
+ <option value="21">21 | base triples</option>
  </select>
  <button type="button" class="ctrl" id="spinBtn" aria-pressed="true">Spin | ON</button>
  <button type="button" class="ctrl" id="waveBtn" aria-pressed="true">Waves | ON</button>
@@ -306,7 +458,35 @@
  </div>
  </div>
 
- 
+ <section class="stack-panel" id="exampleSliders" aria-labelledby="apathyHeading">
+ <h2 id="apathyHeading">Your apathy · 7 sliders · EXAMPLE</h2>
+ <p class="stack-note">EXAMPLE values only, 0 to 10. These stay on this page. Your apathy at 0 stays on the rim. Raising it pulls that point inward and leans the beam away from that side. Their sin and their apathy never move.</p>
+ <div class="slider-grid" id="apathySliders">
+ <div class="slider-row apathy"><label for="apathy0">Pride · your apathy</label><span class="ex-val" id="apathy0Val">EXAMPLE 0</span><input type="range" id="apathy0" min="0" max="10" step="1" value="0" aria-label="Pride your apathy EXAMPLE" /></div>
+ <div class="slider-row apathy"><label for="apathy1">Greed · your apathy</label><span class="ex-val" id="apathy1Val">EXAMPLE 0</span><input type="range" id="apathy1" min="0" max="10" step="1" value="0" aria-label="Greed your apathy EXAMPLE" /></div>
+ <div class="slider-row apathy"><label for="apathy2">Lust · your apathy</label><span class="ex-val" id="apathy2Val">EXAMPLE 0</span><input type="range" id="apathy2" min="0" max="10" step="1" value="0" aria-label="Lust your apathy EXAMPLE" /></div>
+ <div class="slider-row apathy"><label for="apathy3">Envy · your apathy</label><span class="ex-val" id="apathy3Val">EXAMPLE 0</span><input type="range" id="apathy3" min="0" max="10" step="1" value="0" aria-label="Envy your apathy EXAMPLE" /></div>
+ <div class="slider-row apathy"><label for="apathy4">Gluttony · your apathy</label><span class="ex-val" id="apathy4Val">EXAMPLE 0</span><input type="range" id="apathy4" min="0" max="10" step="1" value="0" aria-label="Gluttony your apathy EXAMPLE" /></div>
+ <div class="slider-row apathy"><label for="apathy5">Wrath · your apathy</label><span class="ex-val" id="apathy5Val">EXAMPLE 0</span><input type="range" id="apathy5" min="0" max="10" step="1" value="0" aria-label="Wrath your apathy EXAMPLE" /></div>
+ <div class="slider-row apathy"><label for="apathy6">Sloth · your apathy</label><span class="ex-val" id="apathy6Val">EXAMPLE 0</span><input type="range" id="apathy6" min="0" max="10" step="1" value="0" aria-label="Sloth your apathy EXAMPLE" /></div>
+ </div>
+ <h2 id="octaveHeading">Octave · 8 sliders · EXAMPLE</h2>
+ <p class="stack-note">EXAMPLE values only, 0 to 10. A higher octave note sits nearer the axis. The seven virtues answer the seven sins, in the order listed, plus Care as the eighth note.</p>
+ <div class="slider-grid" id="octaveSliders">
+ <div class="slider-row octave"><label for="oct0">Humility (answers Pride)</label><span class="ex-val" id="oct0Val">EXAMPLE 6</span><input type="range" id="oct0" min="0" max="10" step="1" value="6" aria-label="Humility octave EXAMPLE" /></div>
+ <div class="slider-row octave"><label for="oct1">Charity (answers Greed)</label><span class="ex-val" id="oct1Val">EXAMPLE 5</span><input type="range" id="oct1" min="0" max="10" step="1" value="5" aria-label="Charity octave EXAMPLE" /></div>
+ <div class="slider-row octave"><label for="oct2">Chastity (answers Lust)</label><span class="ex-val" id="oct2Val">EXAMPLE 7</span><input type="range" id="oct2" min="0" max="10" step="1" value="7" aria-label="Chastity octave EXAMPLE" /></div>
+ <div class="slider-row octave"><label for="oct3">Kindness (answers Envy)</label><span class="ex-val" id="oct3Val">EXAMPLE 6</span><input type="range" id="oct3" min="0" max="10" step="1" value="6" aria-label="Kindness octave EXAMPLE" /></div>
+ <div class="slider-row octave"><label for="oct4">Temperance (answers Gluttony)</label><span class="ex-val" id="oct4Val">EXAMPLE 5</span><input type="range" id="oct4" min="0" max="10" step="1" value="5" aria-label="Temperance octave EXAMPLE" /></div>
+ <div class="slider-row octave"><label for="oct5">Patience (answers Wrath)</label><span class="ex-val" id="oct5Val">EXAMPLE 6</span><input type="range" id="oct5" min="0" max="10" step="1" value="6" aria-label="Patience octave EXAMPLE" /></div>
+ <div class="slider-row octave"><label for="oct6">Diligence (answers Sloth)</label><span class="ex-val" id="oct6Val">EXAMPLE 5</span><input type="range" id="oct6" min="0" max="10" step="1" value="5" aria-label="Diligence octave EXAMPLE" /></div>
+ <div class="slider-row octave"><label for="oct7">Care (eighth note)</label><span class="ex-val" id="oct7Val">EXAMPLE 6</span><input type="range" id="oct7" min="0" max="10" step="1" value="6" aria-label="Care octave EXAMPLE" /></div>
+ </div>
+ <div class="row">
+ <button type="button" class="ctrl" id="resetExample">Reset EXAMPLE values</button>
+ </div>
+ <p class="beam-lean" id="beamLean" role="status" aria-live="polite">Beam straight: the base is even.</p>
+ </section>
 
  <div class="view-pref" role="note" id="viewPrefCopy">
  <strong>View preference -- not a soul capture.</strong>
@@ -359,6 +539,7 @@
 </script>
 <script>
 window.addEventListener("error", function (e) {
+ if (e.target && e.target !== window && !e.message) return;
  var el = document.getElementById("bootErr");
  if (!el) {
  el = document.createElement("div");
@@ -438,13 +619,13 @@ renderer.setClearColor(0x0b1220, 1);
 const scene = new THREE.Scene();
 scene.fog = new THREE.FogExp2(0x0b1220, 0.035);
 const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 200);
-camera.position.set(0, 3.2, 9.5);
+ camera.position.set(0, 2.9, 9.8);
 const controls = new OrbitControls(camera, canvas);
 controls.enableDamping = true;
 controls.dampingFactor = 0.06;
 controls.minDistance = 4;
 controls.maxDistance = 22;
-controls.target.set(0, 1.4, 0);
+controls.target.set(0, 1.55, 0);
 controls.update();
 
 scene.add(new THREE.AmbientLight(0x6a7a96, 0.55));
@@ -465,9 +646,46 @@ const beamG = new THREE.Group();
 const labelG = new THREE.Group();
 const pairG = new THREE.Group();
 const missionG = new THREE.Group();
-root.add(pyramidG, soulG, waveG, cloudG, beamG, labelG, pairG, missionG);
+const stackG = new THREE.Group();
+root.add(pyramidG, soulG, waveG, cloudG, beamG, labelG, pairG, missionG, stackG);
 
 const GOLD = 0xd4af37;
+const COL_GOD = 0xfff6c8;
+const COL_TWO = 0xf2c6a0;
+const COL_THREE = 0x8fc7ff;
+const COL_FIVE = 0x7fd6e8;
+const COL_EIGHT = 0xd3b0f0;
+const COL_THIRTEEN = 0x9fb4ff;
+const COL_AXIS = 0xffe08a;
+const COL_SEVEN = 0xa8e6cc;
+const COL_THEIR = 0xe8b86d;
+const COL_BEAM = 0xfff2a8;
+const VIRTUES = ["Humility","Charity","Chastity","Kindness","Temperance","Patience","Diligence"];
+const OCTAVE = VIRTUES.concat(["Care"]);
+const PAINE_STACK = ["Puzzler","Adam","Israel","Ender","Eve"];
+const SHARED = ["Service","Happiness","Peacefulness","Justice","Educational Excellence","Work Ethic","Quality","Liberty","Imagination","Creativity","Truthfulness","Integrity","Flourishing"];
+const EX_APATHY = [0, 0, 0, 0, 0, 0, 0];
+const EX_OCTAVE = [6, 5, 7, 6, 5, 6, 5, 6];
+const LAYER_COPY = {
+ god: { title: "1 · God", text: "God is the point at the top, 10. The beam rises from the base to God." },
+ child: { title: "1 · Child", text: "The Child is aligned to God, the second 1 in the Fibonacci stack." },
+ two: { title: "2 · Mother · Father", text: "Mother and Father are joined under God." },
+ three: { title: "3 · Mission", text: "Creator, Mission, and Reality form the triangle." },
+ five: { title: "5 · PAINE gardens", text: "Puzzler, Adam, Israel, Ender, and Eve form the five gardens." },
+ eight: { title: "8 · Octave", text: "The octave is the seven virtues that answer the seven sins, in this order: Humility, Charity, Chastity, Kindness, Temperance, Patience, Diligence, plus Care as the eighth note." },
+ thirteen: { title: "13 · Shared values", text: "Service, Happiness, Peacefulness, Justice, Educational Excellence, Work Ethic, Quality, Liberty, Imagination, Creativity, Truthfulness, Integrity, and Flourishing." },
+ base: { title: "21 · Base, at 0", text: "The base sits at 0. It has seven triples, one each for Pride, Greed, Lust, Envy, Gluttony, Wrath, and Sloth. Each triple is their sin, their apathy, and your apathy. The first two points in each triple come from the world. The third is your own response." },
+ seven: { title: "7 · Center", text: "The center is the God-mirror. 7 stays outside the Fibonacci sequence 1, 1, 2, 3, 5, 8, 13, 21." },
+ axis: { title: "11 · Axis", text: "The axis is love God + ten. 11 stays outside the Fibonacci sequence 1, 1, 2, 3, 5, 8, 13, 21." }
+};
+let yourApathy = EX_APATHY.slice();
+let octaveVals = EX_OCTAVE.slice();
+let selectedLayer = null;
+const layerPick = [];
+const octaveDots = [];
+const yourApathyDots = [];
+let stackBeamLow = null;
+let stackBeamHigh = null;
 const RIM = 0xc45c5c;
 const COL_A = 0x5b9fd4;
 const COL_B = 0xe8a0c0;
@@ -542,10 +760,11 @@ function rebuildPyramid() {
  const tip = new THREE.Vector3(0, tipY(), 0);
  const base = ngonPoints(N, baseR(), baseY());
 
- const tipMesh = new THREE.Mesh(new THREE.SphereGeometry(0.09, 16, 16), new THREE.MeshBasicMaterial({ color: GOLD }));
+ const tipMesh = new THREE.Mesh(new THREE.SphereGeometry(0.09, 16, 16), new THREE.MeshBasicMaterial({ color: COL_GOD }));
  tipMesh.position.copy(tip);
+ tipMesh.userData.layerId = "god";
  pyramidG.add(tipMesh);
- const godLab = makeSprite("God | 1", "#d4af37", 0.5);
+ const godLab = makeSprite("God | 1", "#fff6c8", 0.5);
  godLab.position.set(0, tipY() + 0.35, 0);
  labelG.add(godLab);
 
@@ -558,10 +777,10 @@ function rebuildPyramid() {
  const y = lerp(tipY(), baseY(), 0.18);
  const r = lerp(0.15, baseR(), 0.18);
  const a = ngonPoints(2, r, y);
- pyramidG.add(makeLine([a[0], a[1]], 0xa88b2a, 0.65));
- const mLab = makeSprite("Mother", "#c9b06a", 0.32);
+ pyramidG.add(makeLine([a[0], a[1]], COL_TWO, 0.85));
+ const mLab = makeSprite("Mother", "#f2c6a0", 0.32);
  mLab.position.copy(a[0]).add(new THREE.Vector3(0, 0.18, 0));
- const fLab = makeSprite("Father", "#c9b06a", 0.32);
+ const fLab = makeSprite("Father", "#f2c6a0", 0.32);
  fLab.position.copy(a[1]).add(new THREE.Vector3(0, 0.18, 0));
  labelG.add(mLab, fLab);
  }
@@ -570,14 +789,14 @@ function rebuildPyramid() {
  const y = lerp(tipY(), baseY(), 0.38);
  const r = lerp(0.15, baseR(), 0.38);
  const pts = ngonPoints(3, r, y);
- for (let i = 0; i < 3; i++) pyramidG.add(makeLine([pts[i], pts[(i + 1) % 3]], GOLD, 0.4));
+ for (let i = 0; i < 3; i++) pyramidG.add(makeLine([pts[i], pts[(i + 1) % 3]], COL_THREE, 0.8));
  }
 
  if (N >= 5) {
  const y = lerp(tipY(), baseY(), 0.62);
  const r = lerp(0.15, baseR(), 0.62);
  const pts = ngonPoints(5, r, y);
- for (let i = 0; i < 5; i++) pyramidG.add(makeLine([pts[i], pts[(i + 1) % 5]], 0xb8a04a, 0.4));
+ for (let i = 0; i < 5; i++) pyramidG.add(makeLine([pts[i], pts[(i + 1) % 5]], COL_FIVE, 0.8));
  }
 
  {
@@ -595,17 +814,239 @@ function rebuildPyramid() {
 
  for (let i = 0; i < 7; i++) {
  const a = (i / 7) * Math.PI * 2 - Math.PI / 2;
- const p = new THREE.Vector3(Math.cos(a) * (baseR() + 0.35), baseY() + 0.05, Math.sin(a) * (baseR() + 0.35));
- const s = makeSprite(SINS[i], "#c45c5c", 0.28);
+ const p = new THREE.Vector3(Math.cos(a) * (baseR() + 0.48), baseY() + 0.08, Math.sin(a) * (baseR() + 0.48));
+ const s = makeSprite(SINS[i], "#c45c5c", 0.26);
  s.position.copy(p);
  labelG.add(s);
  }
- const virt = makeSprite("7 virtues | center 10", "#6ec6a0", 0.38);
- virt.position.set(0, 0.55, 0);
+ const virt = makeSprite("7 virtues | center 10", "#6ec6a0", 0.32);
+ virt.position.set(-1.35, layerYOf("seven") + 0.22, 0);
  labelG.add(virt);
- const child = makeSprite("Child | 1", "#9aa8bf", 0.3);
- child.position.set(0.55, tipY() - 0.55, 0);
+ const child = makeSprite("Child | 1", "#fff6c8", 0.28);
+ child.position.set(0.72, tipY() - 0.55, 0);
  labelG.add(child);
+ rebuildStack();
+}
+
+function layerT(id) {
+ if (id === "god") return 0;
+ if (id === "child") return 0.12;
+ if (id === "two") return 0.18;
+ if (id === "three") return 0.38;
+ if (id === "five") return 0.62;
+ if (id === "eight") return 0.73;
+ if (id === "seven") return 0.79;
+ if (id === "thirteen") return 0.88;
+ return 1;
+}
+function layerYOf(id) { return lerp(tipY(), baseY(), layerT(id)); }
+function layerROf(id) { return lerp(0.15, baseR(), layerT(id)); }
+function stackAngle(i, n) { return (i / n) * Math.PI * 2 - Math.PI / 2; }
+function stackPoint(n, i, r, y) {
+ const a = stackAngle(i, n);
+ return new THREE.Vector3(Math.cos(a) * r, y, Math.sin(a) * r);
+}
+function markLayer(obj, id) {
+ obj.userData.layerId = id;
+ layerPick.push(obj);
+ return obj;
+}
+function addDot(id, pos, color, radius) {
+ const m = new THREE.Mesh(
+ new THREE.SphereGeometry(radius, 12, 12),
+ new THREE.MeshBasicMaterial({ color: color })
+ );
+ m.position.copy(pos);
+ stackG.add(markLayer(m, id));
+ return m;
+}
+function addRing(id, n, y, r, color) {
+ const pts = [];
+ for (let i = 0; i < n; i++) pts.push(stackPoint(n, i, r, y));
+ if (n > 2) stackG.add(markLayer(makeLine(pts.concat([pts[0]]), color, 0.9), id));
+ else if (n === 2) stackG.add(markLayer(makeLine(pts, color, 0.9), id));
+ return pts;
+}
+function leanState() {
+ let lx = 0, lz = 0;
+ yourApathy.forEach((a, i) => {
+ const ang = stackAngle(3 * i + 2, 21);
+ lx -= (a / 10) * 1.15 * Math.cos(ang);
+ lz -= (a / 10) * 1.15 * Math.sin(ang);
+ });
+ const mag = Math.hypot(lx, lz);
+ let best = 0;
+ yourApathy.forEach((a, i) => { if (a > yourApathy[best]) best = i; });
+ const raised = yourApathy.filter((a) => a > 0).length;
+ const text = mag < 0.001
+ ? "Beam straight: the base is even."
+ : "Beam leans away from " + SINS[best] + (raised > 1 ? " and the other raised apathies" : "") + ".";
+ return { lx, lz, mag, text };
+}
+function placeBeamSegment(mesh, from, to) {
+ const dir = new THREE.Vector3().subVectors(to, from);
+ const len = Math.max(0.001, dir.length());
+ mesh.scale.set(1, len / (tipY() - baseY()), 1);
+ mesh.position.copy(from).add(to).multiplyScalar(0.5);
+ mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.normalize());
+}
+function updateStackDynamics() {
+ const y8 = layerYOf("eight");
+ const r8 = layerROf("eight");
+ for (let i = 0; i < 8; i++) {
+ const f = (10 - octaveVals[i]) / 10;
+ const p = stackPoint(8, i, r8 * f, y8);
+ if (octaveDots[i]) octaveDots[i].position.copy(p);
+ }
+ for (let i = 0; i < 7; i++) {
+ const f = (10 - yourApathy[i]) / 10;
+ const p = stackPoint(21, 3 * i + 2, baseR() * f, baseY());
+ if (yourApathyDots[i]) yourApathyDots[i].position.copy(p);
+ }
+ const lean = leanState();
+ const meet = new THREE.Vector3(lean.lx * r8, y8, lean.lz * r8);
+ const base = new THREE.Vector3(0, baseY(), 0);
+ const tip = new THREE.Vector3(0, tipY(), 0);
+ if (stackBeamLow && stackBeamHigh) {
+ placeBeamSegment(stackBeamLow, base, meet);
+ placeBeamSegment(stackBeamHigh, meet, tip);
+ }
+ const leanEl = document.getElementById("beamLean");
+ if (leanEl) leanEl.textContent = lean.text;
+}
+function applyLayerHighlight() {
+ const dim = selectedLayer ? 0.28 : 1;
+ stackG.traverse((obj) => {
+ if (!obj.userData || !obj.userData.layerId || !obj.material) return;
+ const on = !selectedLayer || obj.userData.layerId === selectedLayer;
+ const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+ mats.forEach((m) => {
+ if (m.opacity == null) return;
+ if (m.userData.baseOpacity == null) m.userData.baseOpacity = m.opacity;
+ m.transparent = true;
+ if (!selectedLayer) m.opacity = m.userData.baseOpacity;
+ else m.opacity = on ? Math.max(m.userData.baseOpacity, 0.92) : m.userData.baseOpacity * dim;
+ });
+ if (obj.isMesh && obj.userData.baseScale == null) obj.userData.baseScale = obj.scale.x || 1;
+ if (obj.isMesh && !obj.userData.keepScale) {
+ const s = (obj.userData.baseScale || 1) * (on && selectedLayer ? 1.28 : 1);
+ obj.scale.setScalar(s);
+ }
+ });
+}
+function selectLayer(id) {
+ selectedLayer = id;
+ const copy = LAYER_COPY[id];
+ const explain = document.getElementById("layerExplain");
+ if (explain && copy) explain.textContent = copy.title + ". " + copy.text;
+ document.querySelectorAll("#layerList button").forEach((btn) => {
+ btn.setAttribute("aria-pressed", btn.getAttribute("data-layer") === id ? "true" : "false");
+ });
+ applyLayerHighlight();
+}
+function rebuildStack() {
+ clearGroup(stackG);
+ layerPick.length = 0;
+ octaveDots.length = 0;
+ yourApathyDots.length = 0;
+ stackBeamLow = null;
+ stackBeamHigh = null;
+
+ const glow = new THREE.Mesh(
+ new THREE.SphereGeometry(0.22, 16, 16),
+ new THREE.MeshBasicMaterial({ color: GOLD, transparent: true, opacity: 0.22, depthWrite: false })
+ );
+ glow.position.set(0, tipY(), 0);
+ stackG.add(markLayer(glow, "god"));
+
+ const childY = layerYOf("child");
+ addDot("child", new THREE.Vector3(0, childY, 0), COL_GOD, 0.07);
+
+ const twoPts = addRing("two", 2, layerYOf("two"), layerROf("two"), COL_TWO);
+ twoPts.forEach((p) => addDot("two", p, COL_TWO, 0.07));
+
+ const threePts = addRing("three", 3, layerYOf("three"), layerROf("three"), COL_THREE);
+ threePts.forEach((p) => addDot("three", p, COL_THREE, 0.07));
+
+ if (N < 5) addRing("five", 5, layerYOf("five"), layerROf("five"), COL_FIVE);
+ const fivePts = [];
+ for (let i = 0; i < 5; i++) fivePts.push(stackPoint(5, i, layerROf("five"), layerYOf("five")));
+ fivePts.forEach((p) => addDot("five", p, COL_FIVE, 0.07));
+
+ addRing("eight", 8, layerYOf("eight"), layerROf("eight"), COL_EIGHT);
+ for (let i = 0; i < 8; i++) {
+ const rim = stackPoint(8, i, layerROf("eight"), layerYOf("eight"));
+ const ghost = new THREE.Mesh(
+ new THREE.SphereGeometry(0.035, 10, 10),
+ new THREE.MeshBasicMaterial({ color: COL_EIGHT, transparent: true, opacity: 0.35 })
+ );
+ ghost.position.copy(rim);
+ stackG.add(markLayer(ghost, "eight"));
+ octaveDots[i] = addDot("eight", rim, COL_EIGHT, 0.07);
+ }
+
+ const seven = new THREE.Mesh(
+ new THREE.CircleGeometry(0.16, 7),
+ new THREE.MeshBasicMaterial({ color: 0x123528, side: THREE.DoubleSide })
+ );
+ seven.rotation.x = -Math.PI / 2;
+ seven.position.set(0, layerYOf("seven"), 0);
+ stackG.add(markLayer(seven, "seven"));
+ const sevenRing = new THREE.Mesh(
+ new THREE.RingGeometry(0.16, 0.2, 7),
+ new THREE.MeshBasicMaterial({ color: COL_SEVEN, side: THREE.DoubleSide })
+ );
+ sevenRing.rotation.x = -Math.PI / 2;
+ sevenRing.position.set(0, layerYOf("seven") + 0.005, 0);
+ stackG.add(markLayer(sevenRing, "seven"));
+
+ const thirteenPts = addRing("thirteen", 13, layerYOf("thirteen"), layerROf("thirteen"), COL_THIRTEEN);
+ thirteenPts.forEach((p) => addDot("thirteen", p, COL_THIRTEEN, 0.065));
+
+ const baseRing = [];
+ for (let i = 0; i <= 64; i++) {
+ const a = (i / 64) * Math.PI * 2;
+ baseRing.push(new THREE.Vector3(Math.cos(a) * baseR(), baseY(), Math.sin(a) * baseR()));
+ }
+ stackG.add(markLayer(makeLine(baseRing, GOLD, 0.85), "base"));
+
+ for (let k = 0; k < 21; k++) {
+ const kind = k % 3;
+ const i = Math.floor(k / 3);
+ const p = stackPoint(21, k, baseR(), baseY());
+ let mesh;
+ if (kind === 0) {
+ mesh = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.12, 0.12), new THREE.MeshBasicMaterial({ color: RIM }));
+ } else if (kind === 1) {
+ mesh = new THREE.Mesh(new THREE.OctahedronGeometry(0.09), new THREE.MeshBasicMaterial({ color: COL_THEIR }));
+ } else {
+ mesh = new THREE.Mesh(new THREE.SphereGeometry(0.075, 12, 12), new THREE.MeshBasicMaterial({ color: COL_A }));
+ yourApathyDots[i] = mesh;
+ }
+ mesh.position.copy(p);
+ stackG.add(markLayer(mesh, "base"));
+ }
+
+ const axis = markLayer(makeLine([
+ new THREE.Vector3(0, baseY(), 0),
+ new THREE.Vector3(0, tipY(), 0)
+ ], COL_AXIS, 0.7), "axis");
+ stackG.add(axis);
+
+ const beamMatStack = new THREE.MeshBasicMaterial({
+ color: COL_BEAM, transparent: true, opacity: 0.42, depthWrite: false, blending: THREE.AdditiveBlending
+ });
+ const beamH = tipY() - baseY();
+ stackBeamLow = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.12, beamH, 12, 1, true), beamMatStack);
+ stackBeamHigh = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.035, beamH, 12, 1, true), beamMatStack.clone());
+ stackBeamLow.userData.keepScale = true;
+ stackBeamHigh.userData.keepScale = true;
+ markLayer(stackBeamLow, "axis");
+ markLayer(stackBeamHigh, "god");
+ stackG.add(stackBeamLow, stackBeamHigh);
+
+ updateStackDynamics();
+ applyLayerHighlight();
 }
 
 const CLOUD_COUNT = 120;
@@ -683,9 +1124,12 @@ function addSoulDots(ex, color, labelColor, t, offsetY) {
  m.position.copy(p);
  soulG.add(m);
  dots3.push(p.clone());
- const lab = makeSprite(name + " " + score.toFixed(1) + " EX", labelColor, 0.2 + inten * 0.08);
- lab.position.copy(p).add(new THREE.Vector3(0, 0.14, 0));
- soulG.add(lab);
+ const lab = makeSprite(name + " " + score.toFixed(1) + " EX", labelColor, 0.18 + inten * 0.06);
+ const outward = p.clone().setY(0);
+ if (outward.lengthSq() < 0.0001) outward.set(0.4, 0, 0);
+ else outward.normalize().multiplyScalar(0.42);
+ lab.position.copy(p).add(outward).add(new THREE.Vector3(0, 0.18 + i * 0.08, 0));
+ if ((stage.clientWidth || 640) >= 520) soulG.add(lab);
  });
  if (dots3.length >= 2) {
  soulG.add(makeLine(dots3.concat([dots3[0]]), color, 0.7));
@@ -962,8 +1406,8 @@ function rebuildMissionBubble() {
  const geo = new THREE.BufferGeometry().setFromPoints(sp);
  missionRing = new THREE.Line(geo, missionRingMat);
  missionG.add(missionRing);
- missionLabel = makeSprite("Mission | one voice | one calling", "#f0e6a8", 0.42);
- missionLabel.position.set(0, y + 0.75, 0);
+ missionLabel = makeSprite("Mission | one voice | one calling", "#f0e6a8", 0.34);
+ missionLabel.position.set(1.15, y + 0.42, 0);
  missionG.add(missionLabel);
  const chip = document.getElementById("missionRead");
  if (chip) { chip.textContent = "mission bubble | ambient | under Creator"; chip.classList.add("on"); }
@@ -983,6 +1427,23 @@ function resize() {
  renderer.setSize(w, h, false);
  camera.aspect = w / h;
  camera.updateProjectionMatrix();
+ if (!invertView && camera.position.z > 6) {
+ camera.position.z = w < 520 ? 12.2 : 9.8;
+ camera.position.y = w < 520 ? 3.5 : 2.9;
+ controls.target.set(0, w < 520 ? 2.15 : 1.55, 0);
+ controls.update();
+ }
+ const labelScale = w < 520 ? 0.72 : 1;
+ [labelG, soulG, missionG].forEach((g) => {
+ g.traverse((obj) => {
+ if (!obj.isSprite) return;
+ if (obj.userData.baseScaleX == null) {
+ obj.userData.baseScaleX = obj.scale.x;
+ obj.userData.baseScaleY = obj.scale.y;
+ }
+ obj.scale.set(obj.userData.baseScaleX * labelScale, obj.userData.baseScaleY * labelScale, 1);
+ });
+ });
 }
 
 function setHUD() {
@@ -1088,8 +1549,8 @@ function applyInvertView() {
  camera.position.set(0, 1.6, 2.4);
  controls.target.set(0, 1.8, 0);
  } else {
- camera.position.set(0, 3.2, 9.5);
- controls.target.set(0, 1.4, 0);
+ camera.position.set(0, 2.9, 9.8);
+ controls.target.set(0, 1.55, 0);
  }
  controls.update();
  applyTime(timeT);
@@ -1104,12 +1565,91 @@ resetCam.addEventListener("click", () => {
  camera.position.set(0, 1.6, 2.4);
  controls.target.set(0, 1.8, 0);
  } else {
- camera.position.set(0, 3.2, 9.5);
- controls.target.set(0, 1.4, 0);
+ camera.position.set(0, 2.9, 9.8);
+ controls.target.set(0, 1.55, 0);
  }
  controls.update();
  autoYaw = 0;
  root.rotation.y = 0;
+});
+
+const LAYER_ORDER = ["god", "child", "two", "three", "five", "eight", "thirteen", "base", "seven", "axis"];
+document.querySelectorAll("#layerList button").forEach((btn) => {
+ btn.addEventListener("click", () => selectLayer(btn.getAttribute("data-layer")));
+});
+function syncSliderLabels() {
+ for (let i = 0; i < 7; i++) {
+ const el = document.getElementById("apathy" + i + "Val");
+ if (el) el.textContent = "EXAMPLE " + yourApathy[i];
+ }
+ for (let i = 0; i < 8; i++) {
+ const el = document.getElementById("oct" + i + "Val");
+ if (el) el.textContent = "EXAMPLE " + octaveVals[i];
+ }
+}
+for (let i = 0; i < 7; i++) {
+ const input = document.getElementById("apathy" + i);
+ if (!input) continue;
+ input.addEventListener("input", () => {
+ yourApathy[i] = Number(input.value);
+ syncSliderLabels();
+ updateStackDynamics();
+ });
+}
+for (let i = 0; i < 8; i++) {
+ const input = document.getElementById("oct" + i);
+ if (!input) continue;
+ input.addEventListener("input", () => {
+ octaveVals[i] = Number(input.value);
+ syncSliderLabels();
+ updateStackDynamics();
+ });
+}
+const resetExample = document.getElementById("resetExample");
+if (resetExample) {
+ resetExample.addEventListener("click", () => {
+ yourApathy = EX_APATHY.slice();
+ octaveVals = EX_OCTAVE.slice();
+ for (let i = 0; i < 7; i++) {
+ const input = document.getElementById("apathy" + i);
+ if (input) input.value = String(yourApathy[i]);
+ }
+ for (let i = 0; i < 8; i++) {
+ const input = document.getElementById("oct" + i);
+ if (input) input.value = String(octaveVals[i]);
+ }
+ syncSliderLabels();
+ updateStackDynamics();
+ });
+}
+syncSliderLabels();
+
+const raycaster = new THREE.Raycaster();
+const pointer = new THREE.Vector2();
+let tapStart = null;
+canvas.addEventListener("pointerdown", (ev) => {
+ tapStart = { x: ev.clientX, y: ev.clientY };
+});
+canvas.addEventListener("pointerup", (ev) => {
+ if (!tapStart) return;
+ const dx = ev.clientX - tapStart.x;
+ const dy = ev.clientY - tapStart.y;
+ tapStart = null;
+ if ((dx * dx + dy * dy) > 36) return;
+ const rect = canvas.getBoundingClientRect();
+ pointer.x = ((ev.clientX - rect.left) / rect.width) * 2 - 1;
+ pointer.y = -((ev.clientY - rect.top) / rect.height) * 2 + 1;
+ raycaster.setFromCamera(pointer, camera);
+ const hits = raycaster.intersectObjects(layerPick, false);
+ if (hits.length && hits[0].object.userData.layerId) selectLayer(hits[0].object.userData.layerId);
+});
+canvas.addEventListener("keydown", (ev) => {
+ if (ev.key !== "ArrowDown" && ev.key !== "ArrowUp" && ev.key !== "Enter" && ev.key !== " ") return;
+ ev.preventDefault();
+ const idx = Math.max(0, LAYER_ORDER.indexOf(selectedLayer));
+ if (ev.key === "ArrowDown") selectLayer(LAYER_ORDER[(idx + 1) % LAYER_ORDER.length]);
+ else if (ev.key === "ArrowUp") selectLayer(LAYER_ORDER[(idx - 1 + LAYER_ORDER.length) % LAYER_ORDER.length]);
+ else if (!selectedLayer) selectLayer("god");
 });
 
 window.addEventListener("resize", resize);
@@ -1150,6 +1690,8 @@ requestAnimationFrame(frame);
 
 } catch (err) {
  console.error(err);
+ const fallback = document.getElementById("webglFallback");
+ if (fallback) fallback.classList.add("show");
  const el = document.createElement("div");
  el.id = "bootErr";
  el.setAttribute("role", "alert");
@@ -1158,6 +1700,21 @@ requestAnimationFrame(frame);
  document.body.appendChild(el);
 }
 
+</script>
+<script>
+(function () {
+ try {
+ var probe = document.createElement("canvas");
+ var gl = probe.getContext("webgl") || probe.getContext("experimental-webgl");
+ if (!gl) {
+ var fallback = document.getElementById("webglFallback");
+ if (fallback) fallback.classList.add("show");
+ }
+ } catch (e) {
+ var fallback2 = document.getElementById("webglFallback");
+ if (fallback2) fallback2.classList.add("show");
+ }
+})();
 </script>
 <script src="/js/omni-kingdom-auth.js" defer></script>
 </body></html>
