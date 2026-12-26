@@ -166,7 +166,7 @@
  1px -1px 0 #05080f,
  -1px -1px 0 #05080f;
  }
- .scene-label.layer { font-size: 13.5px; font-weight: 800; letter-spacing: 0.03em; }
+ .scene-label.layer { font-size: 13.5px; font-weight: 800; letter-spacing: 0.03em; pointer-events: auto; cursor: pointer; padding: 0.28rem 0.38rem; min-height: 28px; }
  .scene-label.sin { font-size: 13px; font-weight: 750; }
  .scene-label.point { font-size: 13px; font-weight: 650; }
  .scene-label.apathy { font-size: 12px; font-weight: 750; }
@@ -185,7 +185,8 @@
  }
  #phoneNameLegend {
  display: none;
- border-top: 1px solid var(--border);
+ border: 1px solid var(--border);
+ border-radius: 14px;
  padding: 0.45rem 0.55rem 0.55rem;
  background: rgba(11,18,32,0.96);
  }
@@ -227,6 +228,7 @@
  font: inherit; font-size: 0.82rem; font-weight: 600;
  padding: 0.4rem 0.75rem; border-radius: 999px; cursor: pointer;
  text-decoration: none; display: inline-block;
+ touch-action: manipulation;
  }
  button.ctrl[aria-pressed="true"] { background: var(--gold-soft); }
  a.ctrl:hover { background: var(--gold-soft); }
@@ -414,7 +416,7 @@
  .stage-view, #c3d { min-height: 240px; }
  .layer-list button { font-size: 0.92rem; }
  .scene-label, .scene-label.point, .scene-label.apathy, .scene-label.sin { font-size: 12px; }
- .scene-label.layer { font-size: 12.5px; }
+ .scene-label.layer { font-size: 12.5px; min-height: 26px; padding: 0.16rem 0.28rem; }
  }
  @media (prefers-reduced-motion: reduce) {
  .layer-list button, button.ctrl, a.ctrl { transition: none; }
@@ -482,40 +484,7 @@
  The 3D pyramid needs WebGL. The layer list, meanings, and EXAMPLE sliders below still describe the Soul Time stack.
  </div>
  </div>
- <div id="phoneNameLegend" hidden>
- <p class="three-names">3: Creator · Mission · Reality</p>
- <p class="five-names">5 · PAINE: Puzzler · Adam · Israel · Ender · Eve</p>
- <p class="eight-names">8 · Octave: Humility · Charity · Chastity · Kindness · Temperance · Patience · Diligence · Care</p>
- <p class="thirteen-names">13 · Shared values: Service · Happiness · Peacefulness · Justice · Educational Excellence · Work Ethic · Quality · Liberty · Imagination · Creativity · Truthfulness · Integrity · Flourishing</p>
- <p class="base-names">21 · Base: Pride, Greed, Lust, Envy, Gluttony, Wrath, Sloth. Each sin has <span class="their-bit">their apathy</span> and <span class="your-bit">your apathy</span>.</p>
- <p class="shape-key"><span class="sin-bit">■ their sin</span> · <span class="their-bit">◆ their apathy</span> · <span class="your-bit">● your apathy</span></p>
  </div>
- </div>
-
- <section class="stack-panel" id="stackPanel" aria-labelledby="stackHeading">
- <h2 id="stackHeading">Soul Time stack</h2>
- <p class="stack-note">Fibonacci layers: 1 · 1 · 2 · 3 · 5 · 8 · 13 · 21. 7 and 11 stay as the center and the axis, outside the sequence. Scores run 0 at the edge to 10 at the center line. The base sits at 0.</p>
- <p class="stack-note" id="soulBodyDesc">EXAMPLE soul body: one translucent form inside the pyramid. Each point follows an EXAMPLE score, 0 at the named corner and 10 on the center line.</p>
- <ul class="soul-score-list" id="soulScoreList"></ul>
- <ul class="layer-list" id="layerList">
- <li><button type="button" data-layer="god" aria-pressed="false"><i class="layer-swatch" style="background:#fff6c8" aria-hidden="true"></i><span><strong>1 · God</strong><span class="subline">the point, 10</span></span></button></li>
- <li><button type="button" data-layer="child" aria-pressed="false"><i class="layer-swatch" style="background:#fff6c8" aria-hidden="true"></i><span><strong>1 · Child</strong><span class="subline">aligned to God</span></span></button></li>
- <li><button type="button" data-layer="two" aria-pressed="false"><i class="layer-swatch" style="background:#f2c6a0" aria-hidden="true"></i><span><strong>2 · Mother · Father</strong><span class="subline">joined under God</span></span></button></li>
- <li><button type="button" data-layer="three" aria-pressed="false"><i class="layer-swatch" style="background:#8fc7ff" aria-hidden="true"></i><span><strong>3 · Mission</strong><span class="subline">Creator · Mission · Reality</span></span></button></li>
- <li><button type="button" data-layer="five" aria-pressed="false"><i class="layer-swatch" style="background:#7fd6e8" aria-hidden="true"></i><span><strong>5 · PAINE gardens</strong><span class="subline">Puzzler · Adam · Israel · Ender · Eve</span></span></button></li>
- <li><button type="button" data-layer="eight" aria-pressed="false"><i class="layer-swatch" style="background:#d3b0f0" aria-hidden="true"></i><span><strong>8 · Octave</strong><span class="subline">Humility · Charity · Chastity · Kindness · Temperance · Patience · Diligence · Care</span></span></button></li>
- <li><button type="button" data-layer="thirteen" aria-pressed="false"><i class="layer-swatch" style="background:#9fb4ff" aria-hidden="true"></i><span><strong>13 · Shared values</strong><span class="subline">Service · Happiness · Peacefulness · Justice · Educational Excellence · Work Ethic · Quality · Liberty · Imagination · Creativity · Truthfulness · Integrity · Flourishing</span></span></button></li>
- <li><button type="button" data-layer="base" aria-pressed="false"><i class="layer-swatch" style="background:#d4af37" aria-hidden="true"></i><span><strong>21 · Base, at 0</strong><span class="subline">Pride · Greed · Lust · Envy · Gluttony · Wrath · Sloth, three points each</span></span></button></li>
- <li><button type="button" data-layer="seven" aria-pressed="false"><i class="layer-swatch" style="background:#a8e6cc" aria-hidden="true"></i><span><strong>7 · Center</strong><span class="subline">God-mirror, outside the Fibonacci sequence</span></span></button></li>
- <li><button type="button" data-layer="axis" aria-pressed="false"><i class="layer-swatch" style="background:#ffe08a" aria-hidden="true"></i><span><strong>11 · Axis</strong><span class="subline">love God + ten, outside the Fibonacci sequence</span></span></button></li>
- </ul>
- <div class="layer-explain" id="layerExplain" role="status" aria-live="polite">Select a layer to read what it means. You can tap a layer in the pyramid, or use this list with touch or the keyboard.</div>
- <div class="base-keys" aria-label="Base point shapes">
- <span><i class="key-sin" aria-hidden="true"></i> Their sin</span>
- <span><i class="key-their" aria-hidden="true"></i> Their apathy</span>
- <span><i class="key-your" aria-hidden="true"></i> Your apathy</span>
- </div>
- </section>
 
  <div class="controls" aria-label="Time and geometry controls">
  <div class="row">
@@ -560,6 +529,40 @@
  <span class="lg-mission">mission bubble | one voice | one calling | one mission</span>
  </div>
  </div>
+
+ <div id="phoneNameLegend" hidden>
+ <p class="three-names">3: Creator · Mission · Reality</p>
+ <p class="five-names">5 · PAINE: Puzzler · Adam · Israel · Ender · Eve</p>
+ <p class="eight-names">8 · Octave: Humility · Charity · Chastity · Kindness · Temperance · Patience · Diligence · Care</p>
+ <p class="thirteen-names">13 · Shared values: Service · Happiness · Peacefulness · Justice · Educational Excellence · Work Ethic · Quality · Liberty · Imagination · Creativity · Truthfulness · Integrity · Flourishing</p>
+ <p class="base-names">21 · Base: Pride, Greed, Lust, Envy, Gluttony, Wrath, Sloth. Each sin has <span class="their-bit">their apathy</span> and <span class="your-bit">your apathy</span>.</p>
+ <p class="shape-key"><span class="sin-bit">■ their sin</span> · <span class="their-bit">◆ their apathy</span> · <span class="your-bit">● your apathy</span></p>
+ </div>
+
+ <section class="stack-panel" id="stackPanel" aria-labelledby="stackHeading">
+ <h2 id="stackHeading">Soul Time stack</h2>
+ <p class="stack-note">Fibonacci layers: 1 · 1 · 2 · 3 · 5 · 8 · 13 · 21. 7 and 11 stay as the center and the axis, outside the sequence. Scores run 0 at the edge to 10 at the center line. The base sits at 0.</p>
+ <p class="stack-note" id="soulBodyDesc">EXAMPLE soul body: one translucent form inside the pyramid. Each point follows an EXAMPLE score, 0 at the named corner and 10 on the center line.</p>
+ <ul class="soul-score-list" id="soulScoreList"></ul>
+ <ul class="layer-list" id="layerList">
+ <li><button type="button" data-layer="god" aria-pressed="false"><i class="layer-swatch" style="background:#fff6c8" aria-hidden="true"></i><span><strong>1 · God</strong><span class="subline">the point, 10</span></span></button></li>
+ <li><button type="button" data-layer="child" aria-pressed="false"><i class="layer-swatch" style="background:#fff6c8" aria-hidden="true"></i><span><strong>1 · Child</strong><span class="subline">aligned to God</span></span></button></li>
+ <li><button type="button" data-layer="two" aria-pressed="false"><i class="layer-swatch" style="background:#f2c6a0" aria-hidden="true"></i><span><strong>2 · Mother · Father</strong><span class="subline">joined under God</span></span></button></li>
+ <li><button type="button" data-layer="three" aria-pressed="false"><i class="layer-swatch" style="background:#8fc7ff" aria-hidden="true"></i><span><strong>3 · Mission</strong><span class="subline">Creator · Mission · Reality</span></span></button></li>
+ <li><button type="button" data-layer="five" aria-pressed="false"><i class="layer-swatch" style="background:#7fd6e8" aria-hidden="true"></i><span><strong>5 · PAINE gardens</strong><span class="subline">Puzzler · Adam · Israel · Ender · Eve</span></span></button></li>
+ <li><button type="button" data-layer="eight" aria-pressed="false"><i class="layer-swatch" style="background:#d3b0f0" aria-hidden="true"></i><span><strong>8 · Octave</strong><span class="subline">Humility · Charity · Chastity · Kindness · Temperance · Patience · Diligence · Care</span></span></button></li>
+ <li><button type="button" data-layer="thirteen" aria-pressed="false"><i class="layer-swatch" style="background:#9fb4ff" aria-hidden="true"></i><span><strong>13 · Shared values</strong><span class="subline">Service · Happiness · Peacefulness · Justice · Educational Excellence · Work Ethic · Quality · Liberty · Imagination · Creativity · Truthfulness · Integrity · Flourishing</span></span></button></li>
+ <li><button type="button" data-layer="base" aria-pressed="false"><i class="layer-swatch" style="background:#d4af37" aria-hidden="true"></i><span><strong>21 · Base, at 0</strong><span class="subline">Pride · Greed · Lust · Envy · Gluttony · Wrath · Sloth, three points each</span></span></button></li>
+ <li><button type="button" data-layer="seven" aria-pressed="false"><i class="layer-swatch" style="background:#a8e6cc" aria-hidden="true"></i><span><strong>7 · Center</strong><span class="subline">God-mirror, outside the Fibonacci sequence</span></span></button></li>
+ <li><button type="button" data-layer="axis" aria-pressed="false"><i class="layer-swatch" style="background:#ffe08a" aria-hidden="true"></i><span><strong>11 · Axis</strong><span class="subline">love God + ten, outside the Fibonacci sequence</span></span></button></li>
+ </ul>
+ <div class="layer-explain" id="layerExplain" role="status" aria-live="polite">Select a layer to read what it means. You can tap a layer in the pyramid, or use this list with touch or the keyboard.</div>
+ <div class="base-keys" aria-label="Base point shapes">
+ <span><i class="key-sin" aria-hidden="true"></i> Their sin</span>
+ <span><i class="key-their" aria-hidden="true"></i> Their apathy</span>
+ <span><i class="key-your" aria-hidden="true"></i> Your apathy</span>
+ </div>
+ </section>
 
  <section class="stack-panel" id="exampleSliders" aria-labelledby="apathyHeading">
  <h2 id="apathyHeading">Your apathy · 7 sliders · EXAMPLE</h2>
@@ -1315,6 +1318,8 @@ function layoutSceneLabels(force) {
  }
  node.el.style.display = "block";
  node.el.className = "scene-label " + item.kind + (item.emph ? " emph" : "");
+ if (item.layer) node.el.dataset.layer = item.layer;
+ else delete node.el.dataset.layer;
  if (node.el.dataset.measured !== item.text) {
  node.w = Math.ceil(node.el.offsetWidth || 48);
  node.h = Math.max(14, Math.ceil(node.el.offsetHeight || 14));
@@ -1354,8 +1359,8 @@ function layoutSceneLabels(force) {
  let cx = m.p.x + m.dx * (gap + m.w * 0.55);
  let cy = m.p.y + m.dy * (gap + m.h * 0.55);
  if (m.item.kind === "layer" && m.item.layer === "god") { cx = m.p.x; cy = m.p.y - 18; }
- else if (m.item.kind === "layer" && m.item.layer === "child") { cx = m.p.x + 42; cy = m.p.y - 8; }
- else if (m.item.kind === "layer" && m.item.layer === "two") { cx = m.p.x + 58; cy = m.p.y - 16; }
+ else if (m.item.kind === "layer" && m.item.layer === "child") { cx = m.p.x + 48; cy = m.p.y - 16; }
+ else if (m.item.kind === "layer" && m.item.layer === "two") { cx = m.p.x + 64; cy = m.p.y + 10; }
  else if (m.item.kind === "layer" && ["three", "five", "eight", "thirteen", "base"].indexOf(m.item.layer) >= 0) {
  cx = rect.width - (rect.width < 520 ? 8 : 28) - m.w / 2;
  cy = m.p.y + (rect.width < 520 && (m.item.layer === "thirteen" || m.item.layer === "base") ? 16 : 0);
@@ -1824,7 +1829,7 @@ function updateStackDynamics() {
 function applyLayerHighlight() {
  const dim = selectedLayer ? 0.28 : 1;
  stackG.traverse((obj) => {
- if (!obj.userData || !obj.userData.layerId || !obj.material) return;
+ if (!obj.userData || !obj.userData.layerId || !obj.material || obj.userData.pickProxy) return;
  const on = !selectedLayer || obj.userData.layerId === selectedLayer;
  const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
  mats.forEach((m) => {
@@ -1960,9 +1965,65 @@ function rebuildStack() {
  markLayer(stackBeamHigh, "god");
  stackG.add(stackBeamLow, stackBeamHigh);
 
+ addLayerPickProxies();
  updateStackDynamics();
  applyLayerHighlight();
  layoutSceneLabels(true);
+}
+function pickProxyMat() {
+ return new THREE.MeshBasicMaterial({
+ colorWrite: false,
+ depthWrite: false,
+ transparent: true,
+ opacity: 0,
+ side: THREE.DoubleSide,
+ });
+}
+function addPickProxy(mesh, id) {
+ mesh.userData.pickProxy = true;
+ mesh.userData.keepScale = true;
+ stackG.add(markLayer(mesh, id));
+ return mesh;
+}
+function addLayerPickProxies() {
+ const god = new THREE.Mesh(new THREE.SphereGeometry(0.46, 12, 12), pickProxyMat());
+ god.position.set(0, tipY(), 0);
+ addPickProxy(god, "god");
+
+ const child = new THREE.Mesh(new THREE.SphereGeometry(0.4, 12, 12), pickProxyMat());
+ child.position.set(0, layerYOf("child"), 0);
+ addPickProxy(child, "child");
+
+ const twoA = stackPoint(2, 0, layerROf("two"), layerYOf("two"));
+ const twoB = stackPoint(2, 1, layerROf("two"), layerYOf("two"));
+ const twoDir = twoB.clone().sub(twoA);
+ const twoLen = Math.max(0.2, twoDir.length());
+ const twoBar = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, twoLen, 8, 1, false), pickProxyMat());
+ twoBar.position.copy(twoA).add(twoB).multiplyScalar(0.5);
+ twoBar.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), twoDir.normalize());
+ addPickProxy(twoBar, "two");
+ [twoA, twoB].forEach((p) => {
+  const cap = new THREE.Mesh(new THREE.SphereGeometry(0.26, 10, 10), pickProxyMat());
+  cap.position.copy(p);
+  addPickProxy(cap, "two");
+ });
+
+ [["three", 3], ["five", 5], ["eight", 8], ["thirteen", 13], ["base", 21]].forEach(([id, n]) => {
+  const y = layerYOf(id === "base" ? "base" : id);
+  const r = layerROf(id === "base" ? "base" : id);
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(r, id === "base" ? 0.28 : 0.22, 8, Math.max(16, n * 2)), pickProxyMat());
+  ring.rotation.x = Math.PI / 2;
+  ring.position.y = y;
+  addPickProxy(ring, id);
+ });
+
+ const seven = new THREE.Mesh(new THREE.SphereGeometry(0.42, 12, 12), pickProxyMat());
+ seven.position.set(0, layerYOf("seven"), 0);
+ addPickProxy(seven, "seven");
+
+ const axis = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.22, tipY() - baseY(), 10, 1, false), pickProxyMat());
+ axis.position.y = (tipY() + baseY()) / 2;
+ addPickProxy(axis, "axis");
 }
 
 const CLOUD_COUNT = 120;
@@ -2750,7 +2811,20 @@ function resize() {
   }
  }
 }
+function placeInvertCamera(phone) {
+ controls.minDistance = 0.35;
+ controls.maxDistance = 22;
+ camera.position.set(0, 1.6, phone ? 2.15 : 2.4);
+ controls.target.set(0, 1.8, 0);
+ controls.update();
+}
 function fitStackCamera(phone) {
+ if (invertView) {
+  placeInvertCamera(phone);
+  return;
+ }
+ controls.minDistance = 4;
+ controls.maxDistance = 22;
  const aspect = Math.max(0.2, camera.aspect || 1);
  const vFov = THREE.MathUtils.degToRad(camera.fov);
  const hFov = 2 * Math.atan(Math.tan(vFov / 2) * aspect);
@@ -2761,11 +2835,12 @@ function fitStackCamera(phone) {
  const targetY = tipY() * 0.40;
  const shiftX = phone ? 1.05 : 0;
  controls.target.set(shiftX, targetY, 0);
- const pitch = invertView ? 0.34 : (phone ? 0.40 : 0.34);
+ const pitch = phone ? 0.40 : 0.34;
  camera.position.set(shiftX, targetY + dist * pitch, dist);
  controls.update();
 }
 function fitContentCamera(phone) {
+ if (invertView) return;
  root.updateMatrixWorld(true);
  const rect = { width: canvas.clientWidth || 1, height: canvas.clientHeight || 1 };
  const samples = [new THREE.Vector3(0, tipY() + 0.35, 0), new THREE.Vector3(0, baseY() - 0.15, 0)];
@@ -2922,6 +2997,7 @@ function applyInvertView() {
  : "Mode now: <strong>Soul shield</strong> -- armor of God around us | intensity toward center.";
  }
  resize();
+ if (invertView) placeInvertCamera((canvas.clientWidth || 640) < 520);
  applyTime(timeT);
 }
 invertBtn.addEventListener("click", () => {
@@ -2933,6 +3009,7 @@ resetCam.addEventListener("click", () => {
  autoYaw = 0;
  root.rotation.y = 0;
  resize();
+ if (invertView) placeInvertCamera((canvas.clientWidth || 640) < 520);
 });
 
 const LAYER_ORDER = ["god", "child", "two", "three", "five", "eight", "thirteen", "base", "seven", "axis"];
@@ -3030,22 +3107,109 @@ cloudG.visible = false;
 const raycaster = new THREE.Raycaster();
 const pointer = new THREE.Vector2();
 let tapStart = null;
+function tapSlop(ev) {
+ return ev.pointerType === "touch" || ev.pointerType === "pen" ? 18 : 10;
+}
+function layerScreenSamples(id) {
+ const pts = [];
+ if (id === "god") pts.push(new THREE.Vector3(0, tipY(), 0));
+ else if (id === "child") pts.push(new THREE.Vector3(0, layerYOf("child"), 0));
+ else if (id === "seven") pts.push(new THREE.Vector3(0, layerYOf("seven"), 0));
+ else if (id === "axis") {
+  for (let i = 0; i <= 8; i++) pts.push(new THREE.Vector3(0, lerp(baseY(), tipY(), i / 8), 0));
+ } else {
+  const n = id === "two" ? 2 : id === "three" ? 3 : id === "five" ? 5 : id === "eight" ? 8 : id === "thirteen" ? 13 : 21;
+  const y = layerYOf(id === "base" ? "base" : id);
+  const r = layerROf(id === "base" ? "base" : id);
+  for (let i = 0; i < n; i++) {
+   const a = stackPoint(n, i, r, y);
+   const b = stackPoint(n, (i + 1) % n, r, y);
+   pts.push(a);
+   pts.push(a.clone().add(b).multiplyScalar(0.5));
+  }
+ }
+ return pts;
+}
+function nearestLayerByScreen(clientX, clientY) {
+ const rect = canvas.getBoundingClientRect();
+ const x = clientX - rect.left;
+ const y = clientY - rect.top;
+ let best = null;
+ let bestD = Infinity;
+ LAYER_ORDER.forEach((id) => {
+  layerScreenSamples(id).forEach((local) => {
+   const world = local.clone();
+   root.localToWorld(world);
+   const p = projectPoint(world, rect);
+   if (!p.visible) return;
+   const d = Math.hypot(p.x - x, p.y - y);
+   if (d < bestD) {
+    bestD = d;
+    best = id;
+   }
+  });
+ });
+ const limit = rect.width < 520 ? 52 : 40;
+ const centerIds = ["god", "child", "seven", "axis"];
+ let bestCenter = null;
+ let bestCenterD = Infinity;
+ centerIds.forEach((id) => {
+  layerScreenSamples(id).forEach((local) => {
+   const world = local.clone();
+   root.localToWorld(world);
+   const p = projectPoint(world, rect);
+   if (!p.visible) return;
+   const d = Math.hypot(p.x - x, p.y - y);
+   if (d < bestCenterD) {
+    bestCenterD = d;
+    bestCenter = id;
+   }
+  });
+ });
+ const centerLimit = rect.width < 520 ? 28 : 22;
+ if (bestCenter && bestCenterD <= centerLimit && bestCenterD <= bestD + 10) {
+  return { id: bestCenter, dist: bestCenterD };
+ }
+ return bestD <= limit ? { id: best, dist: bestD } : null;
+}
+function pickLayerAt(clientX, clientY) {
+ const rect = canvas.getBoundingClientRect();
+ pointer.x = ((clientX - rect.left) / rect.width) * 2 - 1;
+ pointer.y = -((clientY - rect.top) / rect.height) * 2 + 1;
+ raycaster.setFromCamera(pointer, camera);
+ const hits = raycaster.intersectObjects(layerPick, false);
+ const nearest = nearestLayerByScreen(clientX, clientY);
+ if (nearest && nearest.dist <= (rect.width < 520 ? 36 : 28)) return nearest.id;
+ if (hits.length) {
+  for (let i = 0; i < hits.length; i++) {
+   const id = hits[i].object.userData.layerId;
+   if (id) return nearest && nearest.dist <= (rect.width < 520 ? 52 : 40) ? nearest.id : id;
+  }
+ }
+ return nearest ? nearest.id : null;
+}
 canvas.addEventListener("pointerdown", (ev) => {
- tapStart = { x: ev.clientX, y: ev.clientY };
+ tapStart = { x: ev.clientX, y: ev.clientY, slop: tapSlop(ev) };
 });
 canvas.addEventListener("pointerup", (ev) => {
  if (!tapStart) return;
  const dx = ev.clientX - tapStart.x;
  const dy = ev.clientY - tapStart.y;
+ const slop = tapStart.slop;
  tapStart = null;
- if ((dx * dx + dy * dy) > 36) return;
- const rect = canvas.getBoundingClientRect();
- pointer.x = ((ev.clientX - rect.left) / rect.width) * 2 - 1;
- pointer.y = -((ev.clientY - rect.top) / rect.height) * 2 + 1;
- raycaster.setFromCamera(pointer, camera);
- const hits = raycaster.intersectObjects(layerPick, false);
- if (hits.length && hits[0].object.userData.layerId) selectLayer(hits[0].object.userData.layerId);
+ if ((dx * dx + dy * dy) > slop * slop) return;
+ const id = pickLayerAt(ev.clientX, ev.clientY);
+ if (id) selectLayer(id);
 });
+if (sceneLabelsEl) {
+ sceneLabelsEl.addEventListener("pointerup", (ev) => {
+  const lab = ev.target.closest && ev.target.closest(".scene-label.layer");
+  if (!lab || !lab.dataset.layer) return;
+  ev.preventDefault();
+  ev.stopPropagation();
+  selectLayer(lab.dataset.layer);
+ });
+}
 canvas.addEventListener("keydown", (ev) => {
  if (ev.key !== "ArrowDown" && ev.key !== "ArrowUp" && ev.key !== "Enter" && ev.key !== " ") return;
  ev.preventDefault();
@@ -3102,7 +3266,27 @@ window.__mirrorInspect = () => ({
  vertices: soulG.userData.vertices || [],
  invert: invertView,
  soulOn,
+ selectedLayer,
+ camera: { x: camera.position.x, y: camera.position.y, z: camera.position.z },
+ target: { x: controls.target.x, y: controls.target.y, z: controls.target.z },
+ minDistance: controls.minDistance,
 });
+window.__mirrorLayerScreen = (id) => {
+ const rect = canvas.getBoundingClientRect();
+ const samples = layerScreenSamples(id);
+ let best = null;
+ samples.forEach((local) => {
+  const world = local.clone();
+  root.localToWorld(world);
+  const p = projectPoint(world, rect);
+  if (!p.visible) return;
+  const score = id === "god" || id === "child" || id === "seven" || id === "axis"
+   ? -(Math.abs(p.x - rect.width / 2) + Math.abs(p.y - rect.height / 2) * 0.05)
+   : p.x;
+  if (!best || score > best.score) best = { x: rect.left + p.x, y: rect.top + p.y, score };
+ });
+ return best;
+};
 window.__mirrorClose = () => {
  const offset = camera.position.clone().sub(controls.target);
  camera.position.copy(controls.target).add(offset.multiplyScalar(0.58));

@@ -144,6 +144,42 @@ test('mirror fades far names without hiding them and fits the camera to the stac
   assert.match(mirror, /kind: "point"/);
 });
 
+test('mirror keeps the control bar directly under the 3D stage', () => {
+  const stageAt = mirror.indexOf('id="stage"');
+  const controlsAt = mirror.indexOf('class="controls"');
+  const stackAt = mirror.indexOf('id="stackPanel"');
+  const invertAt = mirror.indexOf('id="invertBtn"');
+  assert.ok(stageAt >= 0 && controlsAt > stageAt, 'controls should follow the stage');
+  assert.ok(stackAt > controlsAt, 'stack write-up should follow the controls');
+  assert.ok(invertAt > controlsAt && invertAt < stackAt, 'Invert should sit in the control bar');
+  assert.equal((mirror.match(/id="playBtn"/g) || []).length, 1);
+  assert.equal((mirror.match(/id="invertBtn"/g) || []).length, 1);
+});
+
+test('mirror restores the inside-pyramid Invert camera and URL view', () => {
+  assert.match(mirror, /function placeInvertCamera\(phone\)/);
+  assert.match(mirror, /camera\.position\.set\(0, 1\.6, phone \? 2\.15 : 2\.4\)/);
+  assert.match(mirror, /controls\.target\.set\(0, 1\.8, 0\)/);
+  assert.match(mirror, /controls\.minDistance = 0\.35/);
+  assert.match(mirror, /if \(invertView\) return;/);
+  assert.match(mirror, /qp\.get\("view"\)/);
+  assert.match(mirror, /if \(\(qp\.get\("view"\) \|\| ""\)\.toLowerCase\(\) === "invert"\)/);
+});
+
+test('mirror selects every stack layer from pyramid taps and name labels', () => {
+  assert.match(mirror, /function addLayerPickProxies\(\)/);
+  assert.match(mirror, /function pickLayerAt\(clientX, clientY\)/);
+  assert.match(mirror, /function nearestLayerByScreen\(clientX, clientY\)/);
+  assert.match(mirror, /addPickProxy\(twoBar, "two"\)/);
+  assert.match(mirror, /addPickProxy\(seven, "seven"\)/);
+  assert.match(mirror, /addPickProxy\(axis, "axis"\)/);
+  assert.match(mirror, /\.scene-label\.layer \{[^}]*pointer-events: auto/);
+  assert.match(mirror, /sceneLabelsEl\.addEventListener\("pointerup"/);
+  assert.match(mirror, /lab\.dataset\.layer/);
+  assert.match(mirror, /ev\.pointerType === "touch"/);
+  assert.match(mirror, /if \(nearest && nearest\.dist <= \(rect\.width < 520 \? 36 : 28\)\) return nearest\.id;/);
+});
+
 test('mirror does not publish preview working notes or persist slider values', () => {
   for (const banned of [
     'new words today',
