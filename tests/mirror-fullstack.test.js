@@ -127,10 +127,14 @@ test('mirror fades far names without hiding them and fits the camera to the stac
   assert.match(mirror, /node\.el\.style\.opacity = String\(Math\.max\(0\.62, 1 - fade \* 0\.38\)\)/);
   assert.match(mirror, /row\.node\.el\.style\.opacity = String\(Math\.max\(0\.62, 1 - fade \* 0\.38\)\)/);
   assert.match(mirror, /function fitContentCamera/);
-  assert.match(mirror, /const target = 0\.88/);
+  assert.match(mirror, /const target = phone \? 0\.78 : 0\.94/);
   assert.match(mirror, /whiteGold/);
   assert.match(mirror, /0\.46 \+ mean \* 0\.058/);
-  assert.match(mirror, /function densifyRing/);
+  assert.match(mirror, /function ringWithVertices/);
+  assert.match(mirror, /lean\.lx \* reach \* 1\.22/);
+  assert.match(mirror, /lean\.lx \* reach \* 1\.92/);
+  assert.match(mirror, /0xfff8e0/);
+  assert.match(mirror, /7 · Center/);
   assert.match(mirror, /item\.world\.distanceTo\(camera\.position\)/);
   assert.match(mirror, /labelMaxY - labelMinY/);
   assert.match(mirror, /m\.column = true/);

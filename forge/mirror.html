@@ -1211,7 +1211,7 @@ function layoutSceneLabels(force) {
  let anchor;
  if (id === "god") anchor = new THREE.Vector3(0, tipY() + 0.22, 0);
  else if (id === "child") anchor = new THREE.Vector3(0.16, layerYOf("child"), 0);
- else if (id === "seven" || id === "axis") anchor = new THREE.Vector3(id === "axis" ? -0.55 : -0.72, layerYOf(id === "axis" ? "two" : "seven"), 0);
+ else if (id === "seven" || id === "axis") anchor = new THREE.Vector3(id === "axis" ? -0.55 : -1.55, layerYOf(id === "axis" ? "two" : "seven"), 0);
  else {
  const n = id === "two" ? 2 : id === "three" ? 3 : id === "five" ? 5 : id === "eight" ? 8 : id === "thirteen" ? 13 : 21;
  const y = layerYOf(id === "base" ? "base" : id);
@@ -1299,14 +1299,20 @@ function layoutSceneLabels(force) {
  const used = new Set();
  const leaders = [];
  const clampBox = (box) => {
- box.x = Math.max(3, Math.min(rect.width - box.w - 3, box.x));
- box.y = Math.max(3, Math.min(rect.height - box.h - 3, box.y));
+ const inset = rect.width < 520 ? 6 : 8;
+ box.x = Math.max(inset, Math.min(rect.width - box.w - inset, box.x));
+ box.y = Math.max(inset, Math.min(rect.height - box.h - inset, box.y));
  return box;
  };
+ const zoomed = camera.position.distanceTo(controls.target) < 6.8;
  const measured = items.map((item) => {
  const p = projectPoint(item.world, rect);
  const node = ensureLabelNode(item.key, item.text, item.color);
  used.add(item.key);
+ if (zoomed && (p.x < -4 || p.y < -4 || p.x > rect.width + 4 || p.y > rect.height + 4)) {
+  node.el.style.display = "none";
+  return null;
+ }
  node.el.style.display = "block";
  node.el.className = "scene-label " + item.kind + (item.emph ? " emph" : "");
  if (node.el.dataset.measured !== item.text) {
@@ -1342,7 +1348,7 @@ function layoutSceneLabels(force) {
  if (far) node.el.classList.add("far");
  node.el.dataset.far = far ? "1" : "0";
  return { item, node, p, w: node.w, h: node.h, dx, dy, far, fade };
- });
+ }).filter(Boolean);
  const boxes = measured.map((m) => {
  const gap = m.item.kind === "layer" ? 28 : m.item.kind === "sin" ? 16 : m.item.kind === "apathy" ? 11 : (m.item.layer === "thirteen" ? 28 : m.item.layer === "eight" ? 20 : 16);
  let cx = m.p.x + m.dx * (gap + m.w * 0.55);
@@ -1351,18 +1357,22 @@ function layoutSceneLabels(force) {
  else if (m.item.kind === "layer" && m.item.layer === "child") { cx = m.p.x + 42; cy = m.p.y - 8; }
  else if (m.item.kind === "layer" && m.item.layer === "two") { cx = m.p.x + 58; cy = m.p.y - 16; }
  else if (m.item.kind === "layer" && ["three", "five", "eight", "thirteen", "base"].indexOf(m.item.layer) >= 0) {
- cx = rect.width - 28 - m.w / 2;
- cy = m.p.y;
+ cx = rect.width - (rect.width < 520 ? 8 : 28) - m.w / 2;
+ cy = m.p.y + (rect.width < 520 && (m.item.layer === "thirteen" || m.item.layer === "base") ? 16 : 0);
  m.column = true;
  }
- else if (m.item.kind === "layer") {
+ else if (m.item.kind === "layer" && m.item.layer === "seven") {
+ cx = m.p.x - (18 + m.w * 0.55);
+ cy = m.p.y;
+ } else if (m.item.kind === "layer") {
  const side = m.item.side || (m.p.x >= rect.width / 2 ? 1 : -1);
  cx = m.p.x + side * (22 + m.w * 0.55);
  cy = m.p.y;
  } else if (m.item.kind === "sin" || m.item.kind === "apathy" || m.item.kind === "point") {
-   const reach = (m.item.kind === "sin" && rect.width >= 520 ? 26 : (m.far ? (rect.width < 520 ? 14 : 28) : 16)) + Math.max(m.w, m.h) * (rect.width < 520 ? 0.32 : 0.5);
+  const reach = (m.item.kind === "sin" ? (rect.width < 520 ? 16 : 22) : (m.far ? 14 : 12)) + Math.max(m.w, m.h) * (rect.width < 520 ? 0.28 : 0.42);
   cx = m.p.x + m.dx * reach;
   cy = m.p.y + m.dy * reach;
+  if (m.p.y > rect.height - (zoomed ? 64 : 42)) cy = m.p.y - (10 + m.h);
  }
  return clampBox({ x: cx - m.w / 2, y: cy - m.h / 2, w: m.w, h: m.h, m });
  });
@@ -1493,7 +1503,7 @@ function layoutSceneLabels(force) {
    }
    const pointDist = Math.hypot(m.p.x - c.x, m.p.y - c.y);
    const phoneNow = rect.width < 520;
-   const reach = Math.max(pointDist, 18) + Math.max(phoneNow ? 16 : 38, Math.max(m.w, m.h) * (phoneNow ? 0.35 : 0.78)) + (m.far ? (phoneNow ? 8 : 52) : 14);
+   const reach = pointDist + Math.max(phoneNow ? 12 : 16, Math.max(m.w, m.h) * (phoneNow ? 0.28 : 0.42)) + (m.far ? 4 : 2);
    box.x = c.x + dx * reach - box.w / 2;
    box.y = c.y + dy * reach - box.h / 2;
    clampBox(box);
@@ -1508,15 +1518,7 @@ function layoutSceneLabels(force) {
    const pointDist = Math.hypot(m.p.x - c.x, m.p.y - c.y);
    const labelDist = Math.hypot(cx - c.x, cy - c.y);
    const phoneNow = rect.width < 520;
-   let soulR = 0;
-   (soulG.userData.vertices || []).forEach((v) => {
-    const w = new THREE.Vector3(v.x, v.y, v.z);
-    root.localToWorld(w);
-    if (Math.abs(w.y - m.item.center.y) > 0.7) return;
-    const s = projectPoint(w, rect);
-    soulR = Math.max(soulR, Math.hypot(s.x - c.x, s.y - c.y));
-   });
-   const need = Math.max(pointDist, m.far ? soulR : 18) + Math.max(phoneNow ? 14 : 32, Math.max(m.w, m.h) * (phoneNow ? 0.32 : 0.7)) + (m.far ? (phoneNow ? 8 : 28) : 12);
+   const need = pointDist + Math.max(phoneNow ? 10 : 14, Math.max(m.w, m.h) * (phoneNow ? 0.26 : 0.38)) + (m.far ? 3 : 2);
    if (labelDist + 1 < need) {
     let dx = m.dx, dy = m.dy;
     if (m.far && dy < -0.35) {
@@ -1587,32 +1589,116 @@ function layoutSceneLabels(force) {
    clampBox(box);
   });
  });
+ separate(16, 2.2);
  boxes.forEach((box) => {
   const m = box.m;
   if (!m.item.center || m.item.kind === "layer" || m.column) return;
-  const c = projectPoint(m.item.center, rect);
   const cx = box.x + box.w / 2, cy = box.y + box.h / 2;
-  const pointDist = Math.hypot(m.p.x - c.x, m.p.y - c.y);
-  const labelDist = Math.hypot(cx - c.x, cy - c.y);
-  let soulR = pointDist;
-  if (m.far) {
-   (soulG.userData.vertices || []).forEach((v) => {
-    const w = new THREE.Vector3(v.x, v.y, v.z);
-    root.localToWorld(w);
-    if (Math.abs(w.y - m.item.center.y) > 0.7) return;
-    const s = projectPoint(w, rect);
-    soulR = Math.max(soulR, Math.hypot(s.x - c.x, s.y - c.y));
-   });
-  }
-  const soulClear = soulR + Math.max(22, Math.max(box.w, box.h) * 0.42);
-  if (labelDist + 2 < soulClear) {
-   let dx = m.p.x - c.x, dy = m.p.y - c.y;
-   const len = Math.hypot(dx, dy) || 1;
-   box.x = c.x + (dx / len) * soulClear - box.w / 2;
-   box.y = c.y + (dy / len) * soulClear - box.h / 2;
+  const gap = Math.hypot(cx - m.p.x, cy - m.p.y);
+  if (gap > 40) {
+   const pull = 40 / gap;
+   box.x = m.p.x + (cx - m.p.x) * pull - box.w / 2;
+   box.y = m.p.y + (cy - m.p.y) * pull - box.h / 2;
    clampBox(box);
   }
  });
+ separate(12, 1.8);
+ boxes.forEach((box) => {
+  const m = box.m;
+  if (!m.item.center || m.item.kind === "layer" || m.column) return;
+  boxes.forEach((other) => {
+   if (other === box || !boxesOverlap(box, other)) return;
+   const tx = -(m.p.y - (m.item.center ? projectPoint(m.item.center, rect).y : m.p.y));
+   const ty = m.p.x - (m.item.center ? projectPoint(m.item.center, rect).x : m.p.x);
+   const tl = Math.hypot(tx, ty) || 1;
+   box.x += (tx / tl) * 8;
+   box.y += (ty / tl) * 8;
+   clampBox(box);
+  });
+ });
+ separate(8, 1.5);
+ if (rect.width < 520) {
+  let ringBottom = 0;
+  for (let i = 0; i < 21; i++) {
+   const local = stackPoint(21, i, baseR(), baseY());
+   root.localToWorld(local);
+   ringBottom = Math.max(ringBottom, projectPoint(local, rect).y);
+  }
+  boxes.forEach((box) => {
+   if (!box.m || (box.m.item.layer !== "thirteen" && box.m.item.layer !== "base")) return;
+   if (box.y < ringBottom + 8) box.y = ringBottom + (box.m.item.layer === "thirteen" ? 10 : 28);
+   box.x = Math.min(box.x, rect.width - box.w - 6);
+   clampBox(box);
+  });
+  const greed = boxes.find((box) => box.m && box.m.item.text === "Greed");
+  const envy = boxes.find((box) => box.m && box.m.item.text === "Envy");
+  if (greed && envy && boxesOverlap(greed, envy)) {
+   greed.y -= 10;
+   envy.y += 10;
+   clampBox(greed);
+   clampBox(envy);
+  }
+ }
+ boxes.forEach((box) => {
+  if (box.y + box.h > rect.height - 10) box.y = Math.max(8, rect.height - box.h - 10);
+ });
+ if (zoomed) {
+  const bottom = boxes.filter((box) => box.y + box.h > rect.height - 28).sort((a, b) => a.x - b.x);
+  bottom.forEach((box, idx) => {
+   if (idx % 2 === 1) box.y = Math.max(8, box.y - (box.h + 6));
+  });
+ }
+ separate(6, 1.4);
+ if (rect.width < 520) {
+  const ringBox = (n, r, y) => {
+   let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+   for (let i = 0; i < n; i++) {
+    const local = stackPoint(n, i, r, y);
+    root.localToWorld(local);
+    const p = projectPoint(local, rect);
+    minX = Math.min(minX, p.x); maxX = Math.max(maxX, p.x);
+    minY = Math.min(minY, p.y); maxY = Math.max(maxY, p.y);
+   }
+   return { minX, maxX, minY, maxY };
+  };
+  const thirteenRing = ringBox(13, layerROf("thirteen"), layerYOf("thirteen"));
+  const baseRing = ringBox(21, baseR(), baseY());
+  const titleY = Math.min(rect.height - 40, baseRing.maxY + 8);
+  boxes.forEach((box) => {
+   if (!box.m || box.m.item.layer !== "thirteen") return;
+   box.x = 6;
+   box.y = titleY;
+   clampBox(box);
+  });
+  boxes.forEach((box) => {
+   if (!box.m || box.m.item.layer !== "base") return;
+   box.x = rect.width - box.w - 6;
+   box.y = titleY;
+   clampBox(box);
+  });
+  boxes.forEach((box) => {
+   if (!box.m || box.m.column || box.m.item.kind === "layer") return;
+   const titles = boxes.filter((other) => other.m && (other.m.item.layer === "thirteen" || other.m.item.layer === "base"));
+   titles.forEach((title) => {
+    if (!boxesOverlap(box, title)) return;
+    if (box.m.p.y < title.y) box.y = title.y - box.h - 6;
+    else box.y = title.y + title.h + 6;
+    clampBox(box);
+   });
+  });
+  const greed = boxes.find((box) => box.m && box.m.item.text === "Greed");
+  const envy = boxes.find((box) => box.m && box.m.item.text === "Envy");
+  if (greed && envy) {
+   const gapX = Math.max(greed.x, envy.x) - Math.min(greed.x + greed.w, envy.x + envy.w);
+   const gapY = Math.max(greed.y, envy.y) - Math.min(greed.y + greed.h, envy.y + envy.h);
+   if (gapX < 8 && gapY < 6) {
+    greed.x -= 8;
+    envy.x += 8;
+    clampBox(greed);
+    clampBox(envy);
+   }
+  }
+ }
  boxes.forEach((box) => {
  const m = box.m;
  m.node.el.style.transform = "translate(" + Math.round(box.x) + "px," + Math.round(box.y) + "px)";
@@ -1621,7 +1707,7 @@ function layoutSceneLabels(force) {
  const lx = box.x + box.w / 2;
  const ly = box.y + box.h / 2;
  const gap = Math.hypot(lx - m.p.x, ly - m.p.y);
- if ((m.item.kind === "sin" || m.item.kind === "point" || m.item.kind === "apathy") && (m.far || gap > 22)) {
+ if ((m.item.kind === "sin" || m.item.kind === "point" || m.item.kind === "apathy") && gap > 16 && gap < 46) {
  leaders.push({ x1: m.p.x, y1: m.p.y, x2: lx, y2: ly, color: m.item.color });
  }
  if (m.column) leaders.push({ x1: m.p.x, y1: m.p.y, x2: box.x, y2: ly, color: m.item.color });
@@ -1685,8 +1771,8 @@ function beamCurve(lean) {
  const curve = new THREE.Curve();
  const reach = layerROf("eight") * 0.72;
  const p0 = new THREE.Vector3(0, baseY(), 0);
- const p1 = new THREE.Vector3(lean.lx * reach * 0.18, lerp(baseY(), tipY(), 0.28), lean.lz * reach * 0.18);
- const p2 = new THREE.Vector3(lean.lx * reach * 0.55, lerp(baseY(), tipY(), 0.68), lean.lz * reach * 0.55);
+ const p1 = new THREE.Vector3(lean.lx * reach * 1.22, lerp(baseY(), tipY(), 0.28), lean.lz * reach * 1.22);
+ const p2 = new THREE.Vector3(lean.lx * reach * 1.92, lerp(baseY(), tipY(), 0.68), lean.lz * reach * 1.92);
  const p3 = new THREE.Vector3(0, tipY(), 0);
  curve.getPoint = function (t, optionalTarget) {
   const point = optionalTarget || new THREE.Vector3();
@@ -2019,25 +2105,59 @@ function makeSoulMaterial(core, rim, shell) {
  " vec3 cool = vec3(0.62, 0.82, 1.0);",
  " vec3 col = mix(whiteGold, cool, fres * 0.62);",
  " float outer = step(0.92, uShell);",
- " float face = outer > 0.5 ? (0.055 + 0.090 * haze) : (0.020 + 0.05 * core);",
- " float rim = (outer > 0.5 ? 0.42 : 0.08) * fres;",
+ " float face = outer > 0.5 ? (0.048 + 0.080 * haze) : (0.020 + 0.05 * core);",
+ " float rim = (outer > 0.5 ? 0.62 : 0.08) * fres;",
  " float alpha = (face + rim) * uBright;",
- " alpha = min(alpha, outer > 0.5 ? 0.46 : 0.18);",
+ " alpha = min(alpha, outer > 0.5 ? 0.52 : 0.18);",
  " gl_FragColor = vec4(col * (0.82 + 0.42 * core + 0.20 * fres), alpha);",
  "}",
  ].join("\n"),
  });
 }
-function densifyRing(ring, perEdge) {
- const out = [];
+function ringWithVertices(ring, count) {
+ const edges = [];
+ let peri = 0;
  for (let i = 0; i < ring.length; i++) {
   const a = ring[i], b = ring[(i + 1) % ring.length];
-  for (let k = 0; k < perEdge; k++) {
-   const t = k / perEdge;
-   out.push(new THREE.Vector3(a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t, a.z + (b.z - a.z) * t));
-  }
+  const len = Math.hypot(b.x - a.x, b.z - a.z) || 1e-6;
+  edges.push({ a, b, len });
+  peri += len;
  }
+ const n = Math.max(count, ring.length * 6);
+ const shares = edges.map((edge) => Math.max(1, Math.round((edge.len / peri) * n)));
+ let total = shares.reduce((sum, value) => sum + value, 0);
+ while (total > n) {
+  let longest = 0;
+  for (let i = 1; i < shares.length; i++) if (shares[i] > shares[longest]) longest = i;
+  if (shares[longest] <= 1) break;
+  shares[longest]--;
+  total--;
+ }
+ while (total < n) {
+  let longest = 0;
+  for (let i = 1; i < edges.length; i++) if (edges[i].len > edges[longest].len) longest = i;
+  shares[longest]++;
+  total++;
+ }
+ const out = [];
+ edges.forEach((edge, i) => {
+  for (let s = 0; s < shares[i]; s++) {
+   const t = s / shares[i];
+   out.push(new THREE.Vector3(
+    lerp(edge.a.x, edge.b.x, t),
+    lerp(edge.a.y, edge.b.y, t),
+    lerp(edge.a.z, edge.b.z, t)
+   ));
+  }
+ });
  return out;
+}
+function lerpEqualRings(lower, upper, t) {
+ return lower.map((p, i) => new THREE.Vector3(
+  lerp(p.x, upper[i].x, t),
+  lerp(p.y, upper[i].y, t),
+  lerp(p.z, upper[i].z, t)
+ ));
 }
 function soulGeometry(rings, top, base) {
  const positions = [];
@@ -2116,7 +2236,7 @@ function sampleRingAtAngle(ring, ang) {
  return hit;
 }
 function lerpRings(lower, upper, t) {
- const count = 96;
+ const count = 120;
  const out = [];
  for (let i = 0; i < count; i++) {
   const ang = (i / count) * Math.PI * 2 - Math.PI / 2;
@@ -2139,33 +2259,26 @@ function buildSoulBody(scores, core, rim) {
  const rings = levels.map((level) => level.names.map((name, i) => soulVertex(level.id, i, level.count, scores[level.id][name])));
  const top = new THREE.Vector3(0, layerYOf("child") - 0.16, 0);
  const base = new THREE.Vector3(0, baseY(), 0);
- const dense = rings.map((ring) => densifyRing(ring, 16));
+ const dense = rings.map((ring) => ringWithVertices(ring, 96));
  const smoothRings = [dense[0]];
  for (let r = 0; r < dense.length - 1; r++) {
-  smoothRings.push(lerpRings(dense[r], dense[r + 1], 0.25));
-  smoothRings.push(lerpRings(dense[r], dense[r + 1], 0.50));
-  smoothRings.push(lerpRings(dense[r], dense[r + 1], 0.75));
+  smoothRings.push(lerpEqualRings(dense[r], dense[r + 1], 0.25));
+  smoothRings.push(lerpEqualRings(dense[r], dense[r + 1], 0.50));
+  smoothRings.push(lerpEqualRings(dense[r], dense[r + 1], 0.75));
   smoothRings.push(dense[r + 1]);
  }
+ const skirt = dense[dense.length - 1];
+ [0.22, 0.42, 0.60, 0.76, 0.88, 0.96].forEach((t) => {
+  smoothRings.push(skirt.map((p) => new THREE.Vector3(p.x * (1 - t), lerp(p.y, base.y, t), p.z * (1 - t))));
+ });
  const mesh = new THREE.Mesh(soulGeometry(smoothRings, top, base), makeSoulMaterial(core, rim, 1));
  mesh.renderOrder = 2;
  mesh.userData.keepScale = true;
  mesh.userData.soulBody = true;
  soulG.add(mesh);
- const inner = smoothRings.map((ring) => scaleRing(ring, 0.42));
- const shell = new THREE.Mesh(soulGeometry(inner, top, base), makeSoulMaterial(core, rim, 0.42));
- shell.renderOrder = 3;
- shell.userData.keepScale = true;
- shell.userData.soulBody = true;
- shell.visible = false;
- soulG.add(shell);
- const coreRing = smoothRings.map((ring) => scaleRing(ring, 0.18));
- const coreShell = new THREE.Mesh(soulGeometry(coreRing, top, base), makeSoulMaterial(core, rim, 0.18));
- coreShell.renderOrder = 4;
- coreShell.userData.keepScale = true;
- coreShell.userData.soulBody = true;
- coreShell.visible = false;
- soulG.add(coreShell);
+ rings.forEach((ring) => {
+  soulG.add(makeLine(ring.concat([ring[0]]), 0xfff8e0, 0.96));
+ });
 
  let scoreSum = 0, scoreCount = 0;
  const vertexDump = [];
@@ -2583,7 +2696,7 @@ function updateMissionBubble(t, nowMs) {
 function resize() {
  const w = stageView.clientWidth || stage.clientWidth || 640;
  const phone = w < 520;
- const h = phone ? Math.max(248, Math.round(w * 0.78)) : Math.max(520, Math.round(Math.min(580, w * 0.50)));
+ const h = phone ? Math.max(348, Math.round(w * 1.02)) : Math.max(640, Math.round(Math.min(700, w * 0.62)));
  stageView.style.height = h + "px";
  canvas.style.height = h + "px";
  renderer.setSize(w, h, false);
@@ -2614,8 +2727,8 @@ function resize() {
   });
   const fillH = (maxY - minY) / canvasBox.height;
   const fillW = (maxX - minX) / canvasBox.width;
-  if (fillH > 0.4 && fillH < 0.84 && fillW < 0.92) {
-   const next = Math.max(236, Math.round(canvasBox.height * (fillH / 0.88)));
+  if (fillH > 0.4 && fillH < 0.86 && fillW < 0.94) {
+   const next = Math.max(332, Math.round(canvasBox.height * (fillH / 0.90)));
    if (next < canvasBox.height - 6) {
     stageView.style.height = next + "px";
     canvas.style.height = next + "px";
@@ -2641,10 +2754,10 @@ function fitStackCamera(phone) {
  const aspect = Math.max(0.2, camera.aspect || 1);
  const vFov = THREE.MathUtils.degToRad(camera.fov);
  const hFov = 2 * Math.atan(Math.tan(vFov / 2) * aspect);
- const radius = baseR() * (phone ? 1.22 : 1.34);
+ const radius = baseR() * (phone ? 1.08 : 1.16);
  const distW = radius / Math.tan(hFov / 2);
- const distH = (tipY() * 0.58) / Math.tan(vFov / 2);
- const dist = Math.max(distW, distH, phone ? 6.6 : 7.6);
+ const distH = (tipY() * 0.52) / Math.tan(vFov / 2);
+ const dist = Math.max(distW, distH, phone ? 5.4 : 6.2);
  const targetY = tipY() * 0.40;
  const shiftX = phone ? 1.05 : 0;
  controls.target.set(shiftX, targetY, 0);
@@ -2666,7 +2779,7 @@ function fitContentCamera(phone) {
   minY = Math.min(minY, s.y); maxY = Math.max(maxY, s.y);
  });
  let labelMinX = minX, labelMinY = minY, labelMaxX = maxX, labelMaxY = maxY;
- if (sceneLabelsEl) {
+ if (!phone && sceneLabelsEl) {
   sceneLabelsEl.querySelectorAll(".scene-label").forEach((el) => {
    if (el.style.display === "none") return;
    const box = el.getBoundingClientRect();
@@ -2687,7 +2800,7 @@ function fitContentCamera(phone) {
  const usedW = (labelMaxX - labelMinX) + labelPadX * 2;
  const usedH = (labelMaxY - labelMinY) + labelPadY * 2;
  const fill = Math.max(usedW / rect.width, usedH / rect.height);
- const target = 0.88;
+ const target = phone ? 0.78 : 0.94;
  if (!isFinite(fill) || fill < 0.2) return;
  const scale = fill / target;
  const targetY = controls.target.y;
