@@ -8,19 +8,21 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const mirror = fs.readFileSync(path.join(root, 'forge/mirror.html'), 'utf8');
 
 test('mirror keeps existing selector options, copy, and URL handling', () => {
-  for (const n of ['3', '5', '7', '8', '11', '13']) {
-    assert.match(mirror, new RegExp('<option value="' + n + '"'));
-  }
-  assert.match(mirror, /<option value="21">21 \| base triples<\/option>/);
   assert.match(mirror, /scores run 0 to 10/);
   assert.match(mirror, /get\("door"\)/);
   assert.match(mirror, /qp\.get\("view"\)/);
   assert.match(mirror, /id="invertBtn"/);
-  assert.match(mirror, /id="pairBtn"/);
-  assert.match(mirror, /id="missionBtn"/);
   assert.match(mirror, /id="spinBtn"/);
   assert.match(mirror, /id="resetCam"/);
+  assert.match(mirror, /id="layerSelect"/);
   assert.match(mirror, /\/js\/omni-kingdom-auth\.js/);
+  assert.doesNotMatch(mirror, /id="nSelect"/);
+  assert.doesNotMatch(mirror, /id="playBtn"/);
+  assert.doesNotMatch(mirror, /id="waveBtn"/);
+  assert.doesNotMatch(mirror, /id="pairBtn"/);
+  assert.doesNotMatch(mirror, /id="missionBtn"/);
+  assert.doesNotMatch(mirror, /id="soulBtn"/);
+  assert.doesNotMatch(mirror, /id="layerList"/);
 });
 
 test('mirror carries the approved full-stack layers and EXAMPLE sliders', () => {
@@ -43,7 +45,7 @@ test('mirror carries the approved full-stack layers and EXAMPLE sliders', () => 
     'Care as the eighth note',
     'Reset EXAMPLE values',
     'Beam straight: the base is even.',
-    'The stack beam is an EXAMPLE. It is separate from the soul beam named in the status chip, which stays off unless there is a real 10.',
+    'The stack beam is an EXAMPLE. It leans when your apathy is uneven.',
   ]) {
     assert.equal(mirror.includes(text), true, 'missing ' + text);
   }
@@ -80,7 +82,7 @@ test('mirror shows octave and shared-value names in the opening scene', () => {
   }
 });
 
-test('mirror draws a polygon on every stack level, including 5 at every n-gon', () => {
+test('mirror draws a polygon on every stack level, including 5', () => {
   assert.match(mirror, /const fivePts = addRing\("five", 5, layerYOf\("five"\), layerROf\("five"\), COL_FIVE\);/);
   assert.doesNotMatch(mirror, /if \(N < 5\) addRing\("five"/);
   assert.match(mirror, /addRing\("two", 2,/);
@@ -144,20 +146,22 @@ test('mirror fades far names without hiding them and fits the camera to the stac
   assert.match(mirror, /kind: "point"/);
 });
 
-test('mirror keeps the control bar directly under the 3D stage', () => {
+test('mirror keeps score controls beside the pyramid and a compact layer selector', () => {
   const stageAt = mirror.indexOf('id="stage"');
   const canvasAt = mirror.indexOf('id="c3d"');
+  const scoresAt = mirror.indexOf('id="exampleSliders"');
   const controlsAt = mirror.indexOf('class="controls"');
-  const legendAt = mirror.indexOf('id="phoneNameLegend"');
   const stackAt = mirror.indexOf('id="stackPanel"');
   const invertAt = mirror.indexOf('id="invertBtn"');
-  const playAt = mirror.indexOf('id="playBtn"');
-  assert.ok(stageAt >= 0 && canvasAt > stageAt && controlsAt > canvasAt, 'controls should follow the canvas');
-  assert.ok(legendAt > controlsAt, 'controls should stay inside the stage, before the phone legend');
-  assert.ok(stackAt > controlsAt, 'stack write-up should follow the controls');
-  assert.ok(invertAt > playAt && invertAt < mirror.indexOf('id="timeScrub"'), 'Invert should sit on the first control row');
-  assert.equal((mirror.match(/id="playBtn"/g) || []).length, 1);
+  assert.ok(stageAt >= 0 && canvasAt > stageAt && scoresAt > canvasAt, 'score panel should follow the canvas');
+  assert.ok(controlsAt > scoresAt, 'view controls should follow the score panel');
+  assert.ok(stackAt > controlsAt, 'stack write-up should follow the stage');
+  assert.ok(invertAt > controlsAt, 'Invert should sit in the view controls');
+  assert.match(mirror, /grid-template-columns: minmax\(0, 1fr\) minmax\(240px, 300px\)/);
+  assert.match(mirror, /id="layerSelect"/);
   assert.equal((mirror.match(/id="invertBtn"/g) || []).length, 1);
+  assert.equal((mirror.match(/id="apathy0"/g) || []).length, 1);
+  assert.equal((mirror.match(/id="resetExample"/g) || []).length, 1);
   assert.equal((mirror.match(/Thank you @example/g) || []).length, 1);
 });
 
@@ -195,6 +199,6 @@ test('mirror does not publish preview working notes or persist slider values', (
     assert.equal(mirror.toLowerCase().includes(banned.toLowerCase()), false, banned);
   }
   assert.doesNotMatch(mirror, /localStorage|sessionStorage|sendBeacon/);
-  const sliderBlock = mirror.slice(mirror.indexOf('id="exampleSliders"'), mirror.indexOf('id="viewPrefCopy"'));
+  const sliderBlock = mirror.slice(mirror.indexOf('id="exampleSliders"'), mirror.indexOf('id="stackPanel"'));
   assert.doesNotMatch(sliderBlock, /fetch\(|gtag\(|analytics/);
 });
