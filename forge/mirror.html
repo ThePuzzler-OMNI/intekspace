@@ -20,7 +20,7 @@
  --gold-dim: #a88b2a;
  --gold-soft: rgba(212, 175, 55, 0.18);
  --ink: #e8eef8;
- --muted: #9aa8bf;
+ --muted: #c5d0e2;
  --rim: #c45c5c;
  --virtue: #6ec6a0;
  --wave: #5b9fd4;
@@ -28,6 +28,19 @@
  --pair-b: #e8a0c0;
  --border: rgba(212, 175, 55, 0.35);
  --warn: #e8b86d;
+ --god: #fff6c8;
+ --child: #fff6c8;
+ --two: #f2c6a0;
+ --three: #8fc7ff;
+ --five: #7fd6e8;
+ --eight: #d3b0f0;
+ --thirteen: #9fb4ff;
+ --axis: #ffe08a;
+ --seven: #a8e6cc;
+ --sin: #c45c5c;
+ --their: #e8b86d;
+ --your: #5b9fd4;
+ --beam: #fff2a8;
  --sans: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
  }
  * { box-sizing: border-box; }
@@ -94,24 +107,108 @@
  border: 1px solid var(--border);
  border-radius: 14px;
  overflow: hidden;
+ display: flex;
+ flex-direction: column;
+ }
+ .stage-view {
+ position: relative;
+ flex: 1;
+ min-height: 520px;
  }
  #c3d {
  display: block;
  width: 100%;
  height: 100%;
- min-height: 380px;
+ min-height: 520px;
  touch-action: none;
  cursor: grab;
  }
  #c3d:active { cursor: grabbing; }
- .hud {
+ #sceneLabels {
  position: absolute;
- left: 0.55rem; top: 0.55rem; right: 0.55rem;
- display: flex; flex-wrap: wrap; gap: 0.35rem;
+ inset: 0;
  pointer-events: none;
+ overflow: hidden;
  z-index: 2;
  }
- .hud .chip { pointer-events: auto; background: rgba(11,18,32,0.82); backdrop-filter: blur(4px); }
+ #sceneLeaders {
+ position: absolute;
+ inset: 0;
+ width: 100%;
+ height: 100%;
+ pointer-events: none;
+ z-index: 1;
+ overflow: visible;
+ }
+ .scene-label {
+ position: absolute;
+ left: 0; top: 0;
+ font-size: 12px;
+ line-height: 1.15;
+ font-weight: 650;
+ letter-spacing: 0.01em;
+ color: #fff6c8;
+ background: transparent;
+ border: 0;
+ padding: 0;
+ min-height: 14px;
+ white-space: nowrap;
+ will-change: transform;
+ text-shadow:
+ 0 0 2px #05080f,
+ 0 0 5px #05080f,
+ 1px 0 0 #05080f,
+ -1px 0 0 #05080f,
+ 0 1px 0 #05080f,
+ 0 -1px 0 #05080f,
+ 1px 1px 0 #05080f,
+ -1px 1px 0 #05080f,
+ 1px -1px 0 #05080f,
+ -1px -1px 0 #05080f;
+ }
+ .scene-label.layer { font-size: 13.5px; font-weight: 800; letter-spacing: 0.03em; }
+ .scene-label.sin { font-size: 13px; font-weight: 750; }
+ .scene-label.point { font-size: 13px; font-weight: 650; }
+ .scene-label.apathy { font-size: 12px; font-weight: 750; }
+ .scene-label.far { font-size: 12px; }
+ .scene-label.layer.column { font-size: 13px; font-weight: 800; }
+ .scene-label.emph {
+ font-weight: 800;
+ text-shadow:
+ 0 0 2px #05080f,
+ 0 0 6px #05080f,
+ 0 0 10px currentColor,
+ 1px 0 0 #05080f,
+ -1px 0 0 #05080f,
+ 0 1px 0 #05080f,
+ 0 -1px 0 #05080f;
+ }
+ #phoneNameLegend {
+ display: none;
+ border-top: 1px solid var(--border);
+ padding: 0.45rem 0.55rem 0.55rem;
+ background: rgba(11,18,32,0.96);
+ }
+ #phoneNameLegend.show { display: grid; gap: 0.35rem; }
+ #phoneNameLegend p { margin: 0; font-size: 13px; line-height: 1.4; }
+ #phoneNameLegend .three-names { color: #8fc7ff; }
+ #phoneNameLegend .five-names { color: #7fd6e8; }
+ #phoneNameLegend .eight-names { color: #d3b0f0; }
+ #phoneNameLegend .thirteen-names { color: #9fb4ff; }
+ #phoneNameLegend .base-names { color: #f0d78a; }
+ #phoneNameLegend .shape-key { color: #e8eef8; }
+ #phoneNameLegend .sin-bit { color: #f3c0c0; }
+ #phoneNameLegend .their-bit { color: #ffe3b0; }
+ #phoneNameLegend .your-bit { color: #c4e2ff; }
+ .hud {
+ position: relative;
+ display: flex; flex-wrap: wrap; gap: 0.35rem;
+ padding: 0.5rem 0.55rem 0.4rem;
+ border-bottom: 1px solid var(--border);
+ background: rgba(11,18,32,0.96);
+ z-index: 2;
+ }
+ .hud .chip { background: rgba(11,18,32,0.82); }
  #beamChip.on, #pairRead.on { color: #fff8d0; border-color: var(--gold); box-shadow: 0 0 12px rgba(212,175,55,0.35); }
  #pairRead.cancel { color: #f0b0b0; border-color: rgba(196,92,92,0.55); }
  .controls {
@@ -175,7 +272,7 @@
  footer .truce { color: var(--ink); }
  @media (max-width: 640px) {
  h1 { font-size: 1.02rem; }
- .stage, #c3d { min-height: 320px; }
+ .stage, #c3d { min-height: 240px; }
  .row label { min-width: 4.2rem; font-size: 0.72rem; }
  }
  @media (orientation: landscape) and (max-height: 520px) {
@@ -205,6 +302,123 @@
  .view-pref .modes { color: var(--ink); margin-top: 0.35rem; }
  .view-pref .thanks { color: var(--virtue); margin-top: 0.4rem; }
  #viewChip.invert { color: #fff8d0; border-color: var(--gold); }
+
+ .stack-panel {
+ background: var(--navy-2);
+ border: 1px solid var(--border);
+ border-radius: 14px;
+ padding: 0.8rem 0.9rem;
+ display: grid;
+ gap: 0.7rem;
+ }
+ .stack-panel h2 {
+ margin: 0;
+ font-size: 0.98rem;
+ color: var(--gold);
+ font-weight: 650;
+ }
+ .stack-panel p, .stack-note, .layer-explain, .beam-lean {
+ margin: 0;
+ font-size: 0.95rem;
+ line-height: 1.45;
+ color: var(--ink);
+ }
+ .stack-note, .beam-lean { color: var(--muted); }
+ .layer-list {
+ list-style: none;
+ margin: 0;
+ padding: 0;
+ display: grid;
+ gap: 0.35rem;
+ }
+ .layer-list button {
+ width: 100%;
+ text-align: left;
+ appearance: none;
+ border: 1px solid var(--border);
+ background: var(--navy-3);
+ color: var(--ink);
+ font: inherit;
+ font-size: 0.95rem;
+ line-height: 1.35;
+ padding: 0.5rem 0.65rem;
+ border-radius: 10px;
+ cursor: pointer;
+ display: grid;
+ grid-template-columns: 0.7rem minmax(0, 1fr);
+ gap: 0.55rem;
+ align-items: start;
+ }
+ .layer-list button:focus-visible {
+ outline: 2px solid var(--gold);
+ outline-offset: 2px;
+ }
+ .layer-list button[aria-pressed="true"] {
+ background: var(--gold-soft);
+ border-color: var(--gold);
+ }
+ .layer-swatch {
+ width: 0.7rem;
+ height: 0.7rem;
+ border-radius: 50%;
+ margin-top: 0.28rem;
+ box-shadow: 0 0 0 1px rgba(11,18,32,0.8);
+ }
+ .layer-list strong { display: block; font-weight: 650; }
+ .layer-list span.subline { display: block; color: var(--muted); font-size: 0.88rem; }
+ .layer-explain {
+ border-left: 3px solid var(--gold);
+ padding: 0.15rem 0 0.15rem 0.65rem;
+ }
+ .slider-grid { display: grid; gap: 0.55rem; }
+ .slider-row {
+ display: grid;
+ grid-template-columns: minmax(0, 1fr) auto;
+ gap: 0.2rem 0.55rem;
+ align-items: center;
+ }
+ .slider-row label { font-size: 0.95rem; color: var(--ink); min-width: 0; }
+ .slider-row .ex-val {
+ font-variant-numeric: tabular-nums;
+ font-size: 0.9rem;
+ color: #f0d78a;
+ min-width: 5.6rem;
+ text-align: right;
+ }
+ .slider-row input[type="range"] {
+ grid-column: 1 / span 2;
+ width: 100%;
+ min-width: 0;
+ height: 32px;
+ }
+ .slider-row.apathy input[type="range"] { accent-color: var(--your); }
+ .slider-row.octave input[type="range"] { accent-color: var(--eight); }
+ .score-group { border: 1px solid var(--border); border-radius: 10px; padding: 0.45rem 0.6rem; }
+ .score-group summary { cursor: pointer; color: var(--gold); font-weight: 650; }
+ .soul-score-list { margin: 0; padding-left: 1.1rem; color: var(--ink); font-size: 0.92rem; line-height: 1.4; }
+ .base-keys { display: flex; flex-wrap: wrap; gap: 0.55rem 0.9rem; font-size: 0.92rem; color: var(--ink); }
+ .base-keys span { display: inline-flex; align-items: center; gap: 0.35rem; }
+ .key-sin, .key-their, .key-your { width: 0.7rem; height: 0.7rem; display: inline-block; }
+ .key-sin { background: var(--sin); border-radius: 2px; }
+ .key-their { background: var(--their); transform: rotate(45deg); }
+ .key-your { background: var(--your); border-radius: 50%; }
+ #webglFallback {
+ display: none;
+ padding: 0.85rem;
+ color: var(--ink);
+ font-size: 0.86rem;
+ line-height: 1.45;
+ }
+ #webglFallback.show { display: block; }
+ @media (max-width: 640px) {
+ .stage-view, #c3d { min-height: 240px; }
+ .layer-list button { font-size: 0.92rem; }
+ .scene-label, .scene-label.point, .scene-label.apathy, .scene-label.sin { font-size: 12px; }
+ .scene-label.layer { font-size: 12.5px; }
+ }
+ @media (prefers-reduced-motion: reduce) {
+ .layer-list button, button.ctrl, a.ctrl { transition: none; }
+ }
 </style>
   <script defer src="/_vercel/insights/script.js"></script>
 </head>
@@ -229,7 +443,7 @@
  <div class="your-scores" id="yourScores" role="note" aria-label="Your Soul-time scores">
  <strong>Your scores: none saved yet.</strong>
  The pyramid below shows <strong>example</strong> numbers, not yours.
- To get your own read, run Soul-time in your OMNI-Grok Bot chat (scores run 0 to 9) and keep the bot's reply.
+ To get your own read, run Soul-time in your OMNI-Grok Bot chat (scores run 0 to 10) and keep the bot's reply.
  Bringing those scores over to your One Mission profile is coming soon. Your Five P's are already saved at
  <a href="https://onemissionnetworkandinstitute.org/join">onemissionnetworkandinstitute.org/join</a>.
  </div>
@@ -260,8 +474,48 @@
  <span class="chip" id="missionRead">mission bubble | ambient</span>
  <span class="chip" id="viewChip">view | soul shield</span>
  </div>
- <canvas id="c3d" aria-label="Soul-time n-gonal pyramid with wave plots"></canvas>
+ <div class="stage-view" id="stageView">
+ <canvas id="c3d" tabindex="0" aria-label="Soul-time n-gonal pyramid with wave plots and the full Soul Time stack. Use the layer list to select a layer with the keyboard."></canvas>
+ <svg id="sceneLeaders" aria-hidden="true"></svg>
+ <div id="sceneLabels" aria-hidden="true"></div>
+ <div id="webglFallback" role="note">
+ The 3D pyramid needs WebGL. The layer list, meanings, and EXAMPLE sliders below still describe the Soul Time stack.
  </div>
+ </div>
+ <div id="phoneNameLegend" hidden>
+ <p class="three-names">3: Creator · Mission · Reality</p>
+ <p class="five-names">5 · PAINE: Puzzler · Adam · Israel · Ender · Eve</p>
+ <p class="eight-names">8 · Octave: Humility · Charity · Chastity · Kindness · Temperance · Patience · Diligence · Care</p>
+ <p class="thirteen-names">13 · Shared values: Service · Happiness · Peacefulness · Justice · Educational Excellence · Work Ethic · Quality · Liberty · Imagination · Creativity · Truthfulness · Integrity · Flourishing</p>
+ <p class="base-names">21 · Base: Pride, Greed, Lust, Envy, Gluttony, Wrath, Sloth. Each sin has <span class="their-bit">their apathy</span> and <span class="your-bit">your apathy</span>.</p>
+ <p class="shape-key"><span class="sin-bit">■ their sin</span> · <span class="their-bit">◆ their apathy</span> · <span class="your-bit">● your apathy</span></p>
+ </div>
+ </div>
+
+ <section class="stack-panel" id="stackPanel" aria-labelledby="stackHeading">
+ <h2 id="stackHeading">Soul Time stack</h2>
+ <p class="stack-note">Fibonacci layers: 1 · 1 · 2 · 3 · 5 · 8 · 13 · 21. 7 and 11 stay as the center and the axis, outside the sequence. Scores run 0 at the edge to 10 at the center line. The base sits at 0.</p>
+ <p class="stack-note" id="soulBodyDesc">EXAMPLE soul body: one translucent form inside the pyramid. Each point follows an EXAMPLE score, 0 at the named corner and 10 on the center line.</p>
+ <ul class="soul-score-list" id="soulScoreList"></ul>
+ <ul class="layer-list" id="layerList">
+ <li><button type="button" data-layer="god" aria-pressed="false"><i class="layer-swatch" style="background:#fff6c8" aria-hidden="true"></i><span><strong>1 · God</strong><span class="subline">the point, 10</span></span></button></li>
+ <li><button type="button" data-layer="child" aria-pressed="false"><i class="layer-swatch" style="background:#fff6c8" aria-hidden="true"></i><span><strong>1 · Child</strong><span class="subline">aligned to God</span></span></button></li>
+ <li><button type="button" data-layer="two" aria-pressed="false"><i class="layer-swatch" style="background:#f2c6a0" aria-hidden="true"></i><span><strong>2 · Mother · Father</strong><span class="subline">joined under God</span></span></button></li>
+ <li><button type="button" data-layer="three" aria-pressed="false"><i class="layer-swatch" style="background:#8fc7ff" aria-hidden="true"></i><span><strong>3 · Mission</strong><span class="subline">Creator · Mission · Reality</span></span></button></li>
+ <li><button type="button" data-layer="five" aria-pressed="false"><i class="layer-swatch" style="background:#7fd6e8" aria-hidden="true"></i><span><strong>5 · PAINE gardens</strong><span class="subline">Puzzler · Adam · Israel · Ender · Eve</span></span></button></li>
+ <li><button type="button" data-layer="eight" aria-pressed="false"><i class="layer-swatch" style="background:#d3b0f0" aria-hidden="true"></i><span><strong>8 · Octave</strong><span class="subline">Humility · Charity · Chastity · Kindness · Temperance · Patience · Diligence · Care</span></span></button></li>
+ <li><button type="button" data-layer="thirteen" aria-pressed="false"><i class="layer-swatch" style="background:#9fb4ff" aria-hidden="true"></i><span><strong>13 · Shared values</strong><span class="subline">Service · Happiness · Peacefulness · Justice · Educational Excellence · Work Ethic · Quality · Liberty · Imagination · Creativity · Truthfulness · Integrity · Flourishing</span></span></button></li>
+ <li><button type="button" data-layer="base" aria-pressed="false"><i class="layer-swatch" style="background:#d4af37" aria-hidden="true"></i><span><strong>21 · Base, at 0</strong><span class="subline">Pride · Greed · Lust · Envy · Gluttony · Wrath · Sloth, three points each</span></span></button></li>
+ <li><button type="button" data-layer="seven" aria-pressed="false"><i class="layer-swatch" style="background:#a8e6cc" aria-hidden="true"></i><span><strong>7 · Center</strong><span class="subline">God-mirror, outside the Fibonacci sequence</span></span></button></li>
+ <li><button type="button" data-layer="axis" aria-pressed="false"><i class="layer-swatch" style="background:#ffe08a" aria-hidden="true"></i><span><strong>11 · Axis</strong><span class="subline">love God + ten, outside the Fibonacci sequence</span></span></button></li>
+ </ul>
+ <div class="layer-explain" id="layerExplain" role="status" aria-live="polite">Select a layer to read what it means. You can tap a layer in the pyramid, or use this list with touch or the keyboard.</div>
+ <div class="base-keys" aria-label="Base point shapes">
+ <span><i class="key-sin" aria-hidden="true"></i> Their sin</span>
+ <span><i class="key-their" aria-hidden="true"></i> Their apathy</span>
+ <span><i class="key-your" aria-hidden="true"></i> Your apathy</span>
+ </div>
+ </section>
 
  <div class="controls" aria-label="Time and geometry controls">
  <div class="row">
@@ -279,9 +533,10 @@
  <option value="8">8 | octave (God in sound)</option>
  <option value="11">11 | beta lenses</option>
  <option value="13">13 | letter values</option>
+ <option value="21">21 | base triples</option>
  </select>
  <button type="button" class="ctrl" id="spinBtn" aria-pressed="true">Spin | ON</button>
- <button type="button" class="ctrl" id="waveBtn" aria-pressed="true">Waves | ON</button>
+ <button type="button" class="ctrl" id="waveBtn" aria-pressed="false">Waves | OFF</button>
  <button type="button" class="ctrl" id="soulBtn" aria-pressed="true">Soul | ON</button>
  <button type="button" class="ctrl" id="invertBtn" aria-pressed="false" title="View preference: soul shield (armor around us) or invert (armor around hell)">Invert | OFF</button>
  <button type="button" class="ctrl" id="pairBtn" aria-pressed="false" title="Pairwise interference between two EXAMPLE user lanes">Pair | OFF</button>
@@ -294,7 +549,7 @@
  <span class="readout" id="pairBiasLabel">nudge destructive</span>
  </div>
  <div class="legend" aria-hidden="true">
- <span class="lg-soul">soul vector | shield: 10 center | invert: 10 at n-gon skin</span>
+ <span class="lg-soul">soul body | shield: 0 edge, 10 center | invert: 10 edge, 0 center</span>
  <span class="lg-wave">rim to center coherence wave</span>
  <span class="lg-oct">octave / 8 pulse</span>
  <span class="lg-cloud">living cloud shimmer</span>
@@ -306,7 +561,48 @@
  </div>
  </div>
 
- 
+ <section class="stack-panel" id="exampleSliders" aria-labelledby="apathyHeading">
+ <h2 id="apathyHeading">Your apathy · 7 sliders · EXAMPLE</h2>
+ <p class="stack-note">EXAMPLE values only, 0 to 10. These stay on this page. Your apathy at 0 stays on the rim. Raising it pulls that point inward and leans the beam away from that side. Their sin and their apathy never move.</p>
+ <div class="slider-grid" id="apathySliders">
+ <div class="slider-row apathy"><label for="apathy0">Pride · your apathy</label><span class="ex-val" id="apathy0Val">EXAMPLE 0</span><input type="range" id="apathy0" min="0" max="10" step="1" value="0" aria-label="Pride your apathy EXAMPLE" /></div>
+ <div class="slider-row apathy"><label for="apathy1">Greed · your apathy</label><span class="ex-val" id="apathy1Val">EXAMPLE 0</span><input type="range" id="apathy1" min="0" max="10" step="1" value="0" aria-label="Greed your apathy EXAMPLE" /></div>
+ <div class="slider-row apathy"><label for="apathy2">Lust · your apathy</label><span class="ex-val" id="apathy2Val">EXAMPLE 0</span><input type="range" id="apathy2" min="0" max="10" step="1" value="0" aria-label="Lust your apathy EXAMPLE" /></div>
+ <div class="slider-row apathy"><label for="apathy3">Envy · your apathy</label><span class="ex-val" id="apathy3Val">EXAMPLE 0</span><input type="range" id="apathy3" min="0" max="10" step="1" value="0" aria-label="Envy your apathy EXAMPLE" /></div>
+ <div class="slider-row apathy"><label for="apathy4">Gluttony · your apathy</label><span class="ex-val" id="apathy4Val">EXAMPLE 0</span><input type="range" id="apathy4" min="0" max="10" step="1" value="0" aria-label="Gluttony your apathy EXAMPLE" /></div>
+ <div class="slider-row apathy"><label for="apathy5">Wrath · your apathy</label><span class="ex-val" id="apathy5Val">EXAMPLE 0</span><input type="range" id="apathy5" min="0" max="10" step="1" value="0" aria-label="Wrath your apathy EXAMPLE" /></div>
+ <div class="slider-row apathy"><label for="apathy6">Sloth · your apathy</label><span class="ex-val" id="apathy6Val">EXAMPLE 0</span><input type="range" id="apathy6" min="0" max="10" step="1" value="0" aria-label="Sloth your apathy EXAMPLE" /></div>
+ </div>
+ <details class="score-group" id="scoreGroupThree">
+ <summary>3 · Creator, Mission, Reality · EXAMPLE</summary>
+ <div class="slider-grid" id="threeSliders"></div>
+ </details>
+ <details class="score-group" id="scoreGroupFive">
+ <summary>5 · PAINE · EXAMPLE</summary>
+ <div class="slider-grid" id="fiveSliders"></div>
+ </details>
+ <h2 id="octaveHeading">Octave · 8 sliders · EXAMPLE</h2>
+ <p class="stack-note">EXAMPLE values only, 0 to 10. A higher octave note sits nearer the axis. The seven virtues answer the seven sins, in the order listed, plus Care as the eighth note.</p>
+ <div class="slider-grid" id="octaveSliders">
+ <div class="slider-row octave"><label for="oct0">Humility (answers Pride)</label><span class="ex-val" id="oct0Val">EXAMPLE 6</span><input type="range" id="oct0" min="0" max="10" step="1" value="6" aria-label="Humility octave EXAMPLE" /></div>
+ <div class="slider-row octave"><label for="oct1">Charity (answers Greed)</label><span class="ex-val" id="oct1Val">EXAMPLE 5</span><input type="range" id="oct1" min="0" max="10" step="1" value="5" aria-label="Charity octave EXAMPLE" /></div>
+ <div class="slider-row octave"><label for="oct2">Chastity (answers Lust)</label><span class="ex-val" id="oct2Val">EXAMPLE 7</span><input type="range" id="oct2" min="0" max="10" step="1" value="7" aria-label="Chastity octave EXAMPLE" /></div>
+ <div class="slider-row octave"><label for="oct3">Kindness (answers Envy)</label><span class="ex-val" id="oct3Val">EXAMPLE 6</span><input type="range" id="oct3" min="0" max="10" step="1" value="6" aria-label="Kindness octave EXAMPLE" /></div>
+ <div class="slider-row octave"><label for="oct4">Temperance (answers Gluttony)</label><span class="ex-val" id="oct4Val">EXAMPLE 5</span><input type="range" id="oct4" min="0" max="10" step="1" value="5" aria-label="Temperance octave EXAMPLE" /></div>
+ <div class="slider-row octave"><label for="oct5">Patience (answers Wrath)</label><span class="ex-val" id="oct5Val">EXAMPLE 6</span><input type="range" id="oct5" min="0" max="10" step="1" value="6" aria-label="Patience octave EXAMPLE" /></div>
+ <div class="slider-row octave"><label for="oct6">Diligence (answers Sloth)</label><span class="ex-val" id="oct6Val">EXAMPLE 5</span><input type="range" id="oct6" min="0" max="10" step="1" value="5" aria-label="Diligence octave EXAMPLE" /></div>
+ <div class="slider-row octave"><label for="oct7">Care (eighth note)</label><span class="ex-val" id="oct7Val">EXAMPLE 6</span><input type="range" id="oct7" min="0" max="10" step="1" value="6" aria-label="Care octave EXAMPLE" /></div>
+ </div>
+ <details class="score-group" id="scoreGroupThirteen">
+ <summary>13 · Shared values · EXAMPLE</summary>
+ <div class="slider-grid" id="thirteenSliders"></div>
+ </details>
+ <div class="row">
+ <button type="button" class="ctrl" id="resetExample">Reset EXAMPLE values</button>
+ </div>
+ <p class="beam-lean" id="beamLean" role="status" aria-live="polite">Beam straight: the base is even.</p>
+ <p class="stack-note" id="stackBeamNote">The stack beam is an EXAMPLE. It is separate from the soul beam named in the status chip, which stays off unless there is a real 10.</p>
+ </section>
 
  <div class="view-pref" role="note" id="viewPrefCopy">
  <strong>View preference -- not a soul capture.</strong>
@@ -359,6 +655,7 @@
 </script>
 <script>
 window.addEventListener("error", function (e) {
+ if (e.target && e.target !== window && !e.message) return;
  var el = document.getElementById("bootErr");
  if (!el) {
  el = document.createElement("div");
@@ -431,29 +728,47 @@ function lerpKey(arr, t) {
 
 const canvas = document.getElementById("c3d");
 const stage = document.getElementById("stage");
-const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
-renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+const stageView = document.getElementById("stageView") || stage;
+const sceneLabelsEl = document.getElementById("sceneLabels");
+const sceneLeadersEl = document.getElementById("sceneLeaders");
+const phoneNameLegend = document.getElementById("phoneNameLegend");
+const reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const QUALITY = {
+ low: (window.innerWidth < 520) || ((navigator.hardwareConcurrency || 8) <= 4) || ((navigator.deviceMemory || 8) <= 4),
+};
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: !QUALITY.low, alpha: true, powerPreference: "high-performance" });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, QUALITY.low ? 1 : 1));
 renderer.setClearColor(0x0b1220, 1);
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.18;
 
 const scene = new THREE.Scene();
-scene.fog = new THREE.FogExp2(0x0b1220, 0.035);
+scene.fog = new THREE.FogExp2(0x0b1220, 0.012);
 const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 200);
-camera.position.set(0, 3.2, 9.5);
+ camera.position.set(0, 4.15, 12.4);
 const controls = new OrbitControls(camera, canvas);
 controls.enableDamping = true;
 controls.dampingFactor = 0.06;
 controls.minDistance = 4;
 controls.maxDistance = 22;
-controls.target.set(0, 1.4, 0);
+controls.target.set(0, 1.85, 0);
 controls.update();
 
-scene.add(new THREE.AmbientLight(0x6a7a96, 0.55));
-const key = new THREE.DirectionalLight(0xfff0c8, 0.85);
-key.position.set(4, 8, 5);
+scene.add(new THREE.HemisphereLight(0xfff1c8, 0x101828, 0.38));
+scene.add(new THREE.AmbientLight(0x6f819c, 0.14));
+const key = new THREE.DirectionalLight(0xfff3d0, 1.85);
+key.position.set(5.4, 8.4, 5.4);
 scene.add(key);
-const fill = new THREE.DirectionalLight(0x6ec6a0, 0.25);
-fill.position.set(-5, 2, -3);
+const fill = new THREE.DirectionalLight(0x8eb6ff, 0.48);
+fill.position.set(-6.2, 2.2, -2.4);
 scene.add(fill);
+const rimLight = new THREE.DirectionalLight(0xffe08a, 0.62);
+rimLight.position.set(-1.2, 3.6, -6.4);
+scene.add(rimLight);
+const godLight = new THREE.PointLight(0xfff6c8, 4.2, 6.5, 1.4);
+godLight.position.set(0, 4.35, 0);
+scene.add(godLight);
 
 const root = new THREE.Group();
 scene.add(root);
@@ -465,9 +780,59 @@ const beamG = new THREE.Group();
 const labelG = new THREE.Group();
 const pairG = new THREE.Group();
 const missionG = new THREE.Group();
-root.add(pyramidG, soulG, waveG, cloudG, beamG, labelG, pairG, missionG);
+const stackG = new THREE.Group();
+root.add(pyramidG, soulG, waveG, cloudG, beamG, labelG, pairG, missionG, stackG);
 
 const GOLD = 0xd4af37;
+const COL_GOD = 0xfff6c8;
+const COL_TWO = 0xf2c6a0;
+const COL_THREE = 0x8fc7ff;
+const COL_FIVE = 0x7fd6e8;
+const COL_EIGHT = 0xd3b0f0;
+const COL_THIRTEEN = 0x9fb4ff;
+const COL_AXIS = 0xffe08a;
+const COL_SEVEN = 0xa8e6cc;
+const COL_THEIR = 0xe8b86d;
+const COL_BEAM = 0xfff2a8;
+const VIRTUES = ["Humility","Charity","Chastity","Kindness","Temperance","Patience","Diligence"];
+const OCTAVE = VIRTUES.concat(["Care"]);
+const PAINE_STACK = ["Puzzler","Adam","Israel","Ender","Eve"];
+const SHARED = ["Service","Happiness","Peacefulness","Justice","Educational Excellence","Work Ethic","Quality","Liberty","Imagination","Creativity","Truthfulness","Integrity","Flourishing"];
+const EX_APATHY = [0, 0, 0, 0, 0, 0, 0];
+const EX_OCTAVE = [6, 5, 7, 6, 5, 6, 5, 6];
+const EX_THREE = { Creator: 5, Mission: 4, Reality: 6 };
+const EX_FIVE = { Puzzler: 5, Adam: 4, Israel: 6, Ender: 5, Eve: 4 };
+const EX_THIRTEEN = {
+ Service: 5, Happiness: 6, Peacefulness: 4, Justice: 5, "Educational Excellence": 6,
+ "Work Ethic": 5, Quality: 4, Liberty: 5, Imagination: 6, Creativity: 5,
+ Truthfulness: 6, Integrity: 5, Flourishing: 4,
+};
+const LAYER_COPY = {
+ god: { title: "1 · God", text: "God is the point at the top, 10. The beam rises from the base to God." },
+ child: { title: "1 · Child", text: "The Child is aligned to God, the second 1 in the Fibonacci stack." },
+ two: { title: "2 · Mother · Father", text: "Mother and Father are joined under God." },
+ three: { title: "3 · Mission", text: "Creator, Mission, and Reality form the triangle." },
+ five: { title: "5 · PAINE gardens", text: "Puzzler, Adam, Israel, Ender, and Eve form the five gardens." },
+ eight: { title: "8 · Octave", text: "The octave is the seven virtues that answer the seven sins, in this order: Humility, Charity, Chastity, Kindness, Temperance, Patience, Diligence, plus Care as the eighth note." },
+ thirteen: { title: "13 · Shared values", text: "Service, Happiness, Peacefulness, Justice, Educational Excellence, Work Ethic, Quality, Liberty, Imagination, Creativity, Truthfulness, Integrity, and Flourishing." },
+ base: { title: "21 · Base, at 0", text: "The base sits at 0. It has seven triples, one each for Pride, Greed, Lust, Envy, Gluttony, Wrath, and Sloth. Each triple is their sin, their apathy, and your apathy. The first two points in each triple come from the world. The third is your own response." },
+ seven: { title: "7 · Center", text: "The center is the God-mirror. 7 stays outside the Fibonacci sequence 1, 1, 2, 3, 5, 8, 13, 21." },
+ axis: { title: "11 · Axis", text: "The axis is love God + ten. 11 stays outside the Fibonacci sequence 1, 1, 2, 3, 5, 8, 13, 21." }
+};
+let yourApathy = EX_APATHY.slice();
+let octaveVals = EX_OCTAVE.slice();
+let threeVals = { ...EX_THREE };
+let fiveVals = { ...EX_FIVE };
+let thirteenVals = { ...EX_THIRTEEN };
+let scoresTouched = false;
+let selectedLayer = null;
+const layerPick = [];
+const octaveDots = [];
+const yourApathyDots = [];
+let stackBeamLow = null;
+let stackBeamHigh = null;
+let stackAxis = null;
+let lastLeanKey = "";
 const RIM = 0xc45c5c;
 const COL_A = 0x5b9fd4;
 const COL_B = 0xe8a0c0;
@@ -477,8 +842,8 @@ const COL_CANCEL = 0xc45c5c;
 let N = 5;
 let timeT = 0;
 let playing = false;
-let spinning = true;
-let wavesOn = true;
+let spinning = !reduceMotion;
+let wavesOn = false;
 let soulOn = true;
 let invertView = false;
 let pairMode = false; // pairwise interference BETWEEN USERS
@@ -542,70 +907,1062 @@ function rebuildPyramid() {
  const tip = new THREE.Vector3(0, tipY(), 0);
  const base = ngonPoints(N, baseR(), baseY());
 
- const tipMesh = new THREE.Mesh(new THREE.SphereGeometry(0.09, 16, 16), new THREE.MeshBasicMaterial({ color: GOLD }));
+ const tipMesh = new THREE.Mesh(
+ new THREE.SphereGeometry(0.2, QUALITY.low ? 18 : 28, QUALITY.low ? 18 : 28),
+ new THREE.MeshStandardMaterial({ color: 0xfffbe8, emissive: 0xfff6c8, emissiveIntensity: 3.6, roughness: 0.08, metalness: 0.02 })
+ );
  tipMesh.position.copy(tip);
+ tipMesh.userData.layerId = "god";
  pyramidG.add(tipMesh);
- const godLab = makeSprite("God | 1", "#d4af37", 0.5);
- godLab.position.set(0, tipY() + 0.35, 0);
- labelG.add(godLab);
 
  for (let i = 0; i < N; i++) {
- pyramidG.add(makeLine([tip, base[i]], GOLD, 0.55));
- pyramidG.add(makeLine([base[i], base[(i + 1) % N]], RIM, 0.7));
+ pyramidG.add(makeLine([tip, base[i]], GOLD, 0.28));
+ pyramidG.add(makeLine([base[i], base[(i + 1) % N]], RIM, 0.32));
  }
 
  {
  const y = lerp(tipY(), baseY(), 0.18);
  const r = lerp(0.15, baseR(), 0.18);
  const a = ngonPoints(2, r, y);
- pyramidG.add(makeLine([a[0], a[1]], 0xa88b2a, 0.65));
- const mLab = makeSprite("Mother", "#c9b06a", 0.32);
- mLab.position.copy(a[0]).add(new THREE.Vector3(0, 0.18, 0));
- const fLab = makeSprite("Father", "#c9b06a", 0.32);
- fLab.position.copy(a[1]).add(new THREE.Vector3(0, 0.18, 0));
- labelG.add(mLab, fLab);
+ pyramidG.add(makeLine([a[0], a[1]], COL_TWO, 0.16));
  }
 
  {
  const y = lerp(tipY(), baseY(), 0.38);
  const r = lerp(0.15, baseR(), 0.38);
  const pts = ngonPoints(3, r, y);
- for (let i = 0; i < 3; i++) pyramidG.add(makeLine([pts[i], pts[(i + 1) % 3]], GOLD, 0.4));
+ for (let i = 0; i < 3; i++) pyramidG.add(makeLine([pts[i], pts[(i + 1) % 3]], COL_THREE, 0.22));
  }
 
  if (N >= 5) {
  const y = lerp(tipY(), baseY(), 0.62);
  const r = lerp(0.15, baseR(), 0.62);
  const pts = ngonPoints(5, r, y);
- for (let i = 0; i < 5; i++) pyramidG.add(makeLine([pts[i], pts[(i + 1) % 5]], 0xb8a04a, 0.4));
+ for (let i = 0; i < 5; i++) pyramidG.add(makeLine([pts[i], pts[(i + 1) % 5]], COL_FIVE, 0.22));
  }
 
  {
- const curve = new THREE.EllipseCurve(0, 0, baseR() * 1.02, baseR() * 1.02, 0, Math.PI * 2, false, 0);
- const sp = curve.getPoints(64).map(p => new THREE.Vector3(p.x, baseY() - 0.02, p.y));
- pyramidG.add(makeLine(sp, 0x6ec6a0, 0.5));
+ const basePts = [];
+ for (let i = 0; i < 21; i++) basePts.push(stackPoint(21, i, baseR(), baseY() - 0.02));
+ for (let i = 0; i < 21; i++) pyramidG.add(makeLine([basePts[i], basePts[(i + 1) % 21]], 0x6ec6a0, 0.18));
  const disc = new THREE.Mesh(
- new THREE.CircleGeometry(baseR() * 1.02, 64),
- new THREE.MeshBasicMaterial({ color: 0x1a2740, transparent: true, opacity: 0.35, side: THREE.DoubleSide })
+ new THREE.CircleGeometry(baseR() * 1.08, 64),
+ new THREE.MeshStandardMaterial({ color: 0x152033, roughness: 0.62, metalness: 0.18, transparent: true, opacity: 0.38, side: THREE.DoubleSide })
  );
  disc.rotation.x = -Math.PI / 2;
  disc.position.y = baseY() - 0.03;
  pyramidG.add(disc);
  }
 
- for (let i = 0; i < 7; i++) {
- const a = (i / 7) * Math.PI * 2 - Math.PI / 2;
- const p = new THREE.Vector3(Math.cos(a) * (baseR() + 0.35), baseY() + 0.05, Math.sin(a) * (baseR() + 0.35));
- const s = makeSprite(SINS[i], "#c45c5c", 0.28);
- s.position.copy(p);
- labelG.add(s);
+ rebuildStack();
+ rebuildSceneLabels();
+}
+
+function layerT(id) {
+ if (id === "god") return 0;
+ if (id === "child") return 0.13;
+ if (id === "two") return 0.23;
+ if (id === "three") return 0.34;
+ if (id === "five") return 0.47;
+ if (id === "eight") return 0.58;
+ if (id === "seven") return 0.68;
+ if (id === "thirteen") return 0.86;
+ return 1;
+}
+function layerYOf(id) { return lerp(tipY(), baseY(), layerT(id)); }
+function layerROf(id) { return lerp(0.15, baseR(), layerT(id)); }
+function stackAngle(i, n) { return (i / n) * Math.PI * 2 - Math.PI / 2; }
+function stackPoint(n, i, r, y) {
+ const a = stackAngle(i, n);
+ return new THREE.Vector3(Math.cos(a) * r, y, Math.sin(a) * r);
+}
+function markLayer(obj, id) {
+ obj.userData.layerId = id;
+ layerPick.push(obj);
+ return obj;
+}
+function solidMat(color, emissiveIntensity) {
+ return new THREE.MeshStandardMaterial({
+ color: color,
+ emissive: color,
+ emissiveIntensity: emissiveIntensity == null ? 0.38 : emissiveIntensity,
+ metalness: 0.28,
+ roughness: 0.28,
+ });
+}
+function addDot(id, pos, color, radius) {
+ const segs = QUALITY.low ? 14 : 22;
+ const m = new THREE.Mesh(new THREE.SphereGeometry(radius, segs, segs), solidMat(color, 0.42));
+ m.position.copy(pos);
+ stackG.add(markLayer(m, id));
+ return m;
+}
+const EDGE_RADIUS = 0.028;
+const edgeMats = {};
+function edgeMat(color) {
+ if (!edgeMats[color]) edgeMats[color] = solidMat(color, 0.34);
+ return edgeMats[color];
+}
+function addPolyEdges(id, pts, color, radius, closed) {
+ if (pts.length < 2) return;
+ const mat = edgeMat(color);
+ const count = closed ? pts.length : pts.length - 1;
+ const up = new THREE.Vector3(0, 1, 0);
+ for (let i = 0; i < count; i++) {
+ const a = pts[i];
+ const b = pts[(i + 1) % pts.length];
+ const dir = b.clone().sub(a);
+ const len = dir.length();
+ if (len < 0.001) continue;
+ const mesh = new THREE.Mesh(
+ new THREE.CylinderGeometry(radius, radius, len, 4, 1, false),
+ mat
+ );
+ mesh.position.copy(a).add(b).multiplyScalar(0.5);
+ mesh.quaternion.setFromUnitVectors(up, dir.normalize());
+ mesh.userData.keepScale = true;
+ stackG.add(markLayer(mesh, id));
  }
- const virt = makeSprite("7 virtues | center 10", "#6ec6a0", 0.38);
- virt.position.set(0, 0.55, 0);
- labelG.add(virt);
- const child = makeSprite("Child | 1", "#9aa8bf", 0.3);
- child.position.set(0.55, tipY() - 0.55, 0);
- labelG.add(child);
+}
+function addRing(id, n, y, r, color) {
+ const pts = [];
+ for (let i = 0; i < n; i++) pts.push(stackPoint(n, i, r, y));
+ addPolyEdges(id, pts, color, id === "base" ? EDGE_RADIUS + 0.01 : EDGE_RADIUS, n > 2);
+ if (n > 2) {
+ const shape = new THREE.Shape();
+ pts.forEach((p, i) => {
+ if (i === 0) shape.moveTo(p.x, -p.z);
+ else shape.lineTo(p.x, -p.z);
+ });
+ shape.closePath();
+ const plate = new THREE.Mesh(
+ new THREE.ShapeGeometry(shape),
+ new THREE.MeshBasicMaterial({ color: color, transparent: true, opacity: 0.07, side: THREE.DoubleSide, depthWrite: false })
+ );
+ plate.rotation.x = -Math.PI / 2;
+ plate.position.y = y;
+ plate.userData.keepScale = true;
+ stackG.add(markLayer(plate, id));
+ }
+ stackG.userData.corners = stackG.userData.corners || {};
+ stackG.userData.corners[id] = n;
+ return pts;
+}
+const LAYER_LABELS = {
+ god: { text: "1 · God", color: "#fff6c8" },
+ child: { text: "1 · Child", color: "#fff6c8" },
+ two: { text: "2 · Mother · Father", color: "#f2c6a0" },
+ three: { text: "3", color: "#8fc7ff" },
+ five: { text: "5 · PAINE", color: "#7fd6e8" },
+ eight: { text: "8 · Octave", color: "#d3b0f0" },
+ thirteen: { text: "13 · Shared values", color: "#9fb4ff" },
+ base: { text: "21 · Base", color: "#f0d78a" },
+ seven: { text: "7 · Center", color: "#a8e6cc" },
+ axis: { text: "11 · Axis", color: "#ffe08a" },
+};
+const POINT_NAMES = {
+ god: ["God"],
+ child: ["Child"],
+ two: ["Mother", "Father"],
+ three: ["Creator", "Mission", "Reality"],
+ five: ["Puzzler", "Adam", "Israel", "Ender", "Eve"],
+ eight: OCTAVE,
+ thirteen: SHARED,
+ seven: ["God-mirror"],
+ axis: ["love God + ten"],
+};
+let sceneLabelNodes = [];
+function rebuildSceneLabels() {
+ if (!sceneLabelsEl) return;
+ sceneLabelsEl.innerHTML = "";
+ sceneLabelNodes = [];
+ labelStamp = "";
+}
+function ensureLabelNode(key, text, color) {
+ let node = sceneLabelNodes.find((n) => n.key === key);
+ if (node) {
+ node.el.textContent = text;
+ node.el.style.color = color;
+ return node;
+ }
+ const el = document.createElement("div");
+ el.className = "scene-label";
+ el.dataset.labelKey = key;
+ el.textContent = text;
+ el.style.color = color;
+ sceneLabelsEl.appendChild(el);
+ node = { key, el };
+ sceneLabelNodes.push(node);
+ return node;
+}
+function projectPoint(pos, rect) {
+ const v = pos.clone().project(camera);
+ return {
+ x: (v.x * 0.5 + 0.5) * rect.width,
+ y: (-v.y * 0.5 + 0.5) * rect.height,
+ z: v.z,
+ visible: v.z > -1 && v.z < 1,
+ };
+}
+function boxesOverlap(a, b) {
+ return !(a.x + a.w + 5 < b.x || b.x + b.w + 5 < a.x || a.y + a.h + 3 < b.y || b.y + b.h + 3 < a.y);
+}
+function pyramidScreenBox(rect) {
+ const samples = [
+ new THREE.Vector3(0, tipY() + 0.2, 0),
+ new THREE.Vector3(0, baseY(), 0),
+ ];
+ for (let i = 0; i < 12; i++) {
+ const a = (i / 12) * Math.PI * 2;
+ samples.push(new THREE.Vector3(Math.cos(a) * baseR(), baseY(), Math.sin(a) * baseR()));
+ samples.push(new THREE.Vector3(Math.cos(a) * baseR() * 0.55, lerp(tipY(), baseY(), 0.55), Math.sin(a) * baseR() * 0.55));
+ }
+ root.updateMatrixWorld(true);
+ let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+ samples.forEach((p) => {
+ const world = p.clone();
+ root.localToWorld(world);
+ const s = projectPoint(world, rect);
+ if (!s.visible) return;
+ minX = Math.min(minX, s.x); maxX = Math.max(maxX, s.x);
+ minY = Math.min(minY, s.y); maxY = Math.max(maxY, s.y);
+ });
+ if (!isFinite(minX)) return null;
+ const pad = 8;
+ return { x: minX + pad, y: minY + pad, w: Math.max(0, maxX - minX - pad * 2), h: Math.max(0, maxY - minY - pad * 2) };
+}
+function pointWorld(layer, i) {
+ if (layer === "god") return new THREE.Vector3(0, tipY(), 0);
+ if (layer === "child") return new THREE.Vector3(0, layerYOf("child"), 0);
+ if (layer === "seven" || layer === "axis") return new THREE.Vector3(0.18, layerYOf(layer === "axis" ? "two" : "seven"), 0);
+ const names = POINT_NAMES[layer] || [];
+ const n = names.length || 1;
+ const r = layerROf(layer);
+ return stackPoint(n, i, r, layerYOf(layer));
+}
+function addPointLabels(items, layer, priority, optional) {
+ const names = POINT_NAMES[layer];
+ if (!names) return;
+ names.forEach((name, i) => {
+ const local = pointWorld(layer, i);
+ const world = local.clone();
+ root.localToWorld(world);
+ const center = new THREE.Vector3(0, local.y, 0);
+ root.localToWorld(center);
+ items.push({
+ key: "pt-" + layer + "-" + i,
+ text: name,
+ color: LAYER_LABELS[layer].color,
+ world,
+ center,
+ priority,
+ optional: !!optional,
+ kind: "point",
+ layer,
+ emph: selectedLayer === layer,
+ });
+ });
+}
+function clearLeaders() {
+ if (sceneLeadersEl) sceneLeadersEl.innerHTML = "";
+}
+function addLeader(x1, y1, x2, y2, color) {
+ if (!sceneLeadersEl) return;
+ const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
+ line.setAttribute("x1", String(Math.round(x1)));
+ line.setAttribute("y1", String(Math.round(y1)));
+ line.setAttribute("x2", String(Math.round(x2)));
+ line.setAttribute("y2", String(Math.round(y2)));
+ line.setAttribute("stroke", color);
+ line.setAttribute("stroke-width", "1");
+ line.setAttribute("stroke-opacity", "0.7");
+ sceneLeadersEl.appendChild(line);
+}
+let labelStamp = "";
+let labelFollow = [];
+let lastLabelLayout = 0;
+function layoutSceneLabels(force) {
+ if (!sceneLabelsEl || !canvas) return;
+ const rect = canvas.getBoundingClientRect();
+ if (rect.width < 8 || rect.height < 8) return;
+ const stamp = [
+ root.rotation.y.toFixed(3),
+ camera.position.x.toFixed(2), camera.position.y.toFixed(2), camera.position.z.toFixed(2),
+ controls.target.x.toFixed(2), controls.target.y.toFixed(2),
+ rect.width.toFixed(0), rect.height.toFixed(0),
+ selectedLayer || "",
+ octaveVals.join(","),
+ yourApathy.join(","),
+ N,
+ ].join("|");
+ const nowMs = performance.now();
+ if (!force && stamp === labelStamp) return;
+ if (!force && stamp !== labelStamp && nowMs - lastLabelLayout < 90 && labelFollow.length) {
+  followSceneLabels();
+  return;
+ }
+ labelStamp = stamp;
+ lastLabelLayout = nowMs;
+ root.updateMatrixWorld(true);
+ const items = [];
+ const layerOrder = ["god", "child", "two", "three", "five", "eight", "seven", "thirteen", "base", "axis"];
+ layerOrder.forEach((id, idx) => {
+ const meta = LAYER_LABELS[id];
+ let anchor;
+ if (id === "god") anchor = new THREE.Vector3(0, tipY() + 0.22, 0);
+ else if (id === "child") anchor = new THREE.Vector3(0.16, layerYOf("child"), 0);
+ else if (id === "seven" || id === "axis") anchor = new THREE.Vector3(id === "axis" ? -0.55 : -1.55, layerYOf(id === "axis" ? "two" : "seven"), 0);
+ else {
+ const n = id === "two" ? 2 : id === "three" ? 3 : id === "five" ? 5 : id === "eight" ? 8 : id === "thirteen" ? 13 : 21;
+ const y = layerYOf(id === "base" ? "base" : id);
+ const r = layerROf(id === "base" ? "base" : id);
+ let best = stackPoint(n, 0, r, y);
+ let bestX = -Infinity;
+ for (let i = 0; i < n; i++) {
+ const cand = stackPoint(n, i, r, y);
+ const worldCand = cand.clone();
+ root.localToWorld(worldCand);
+ const proj = worldCand.clone().project(camera);
+ if (proj.x > bestX) { bestX = proj.x; best = cand; }
+ }
+ anchor = best;
+ }
+ const world = anchor.clone();
+ root.localToWorld(world);
+ items.push({
+ key: "layer-" + id,
+ text: meta.text,
+ color: meta.color,
+ world,
+ priority: 2,
+ optional: false,
+ kind: "layer",
+ layer: id,
+ side: id === "god" ? 0 : id === "child" || id === "two" || id === "eight" || id === "base" ? 1 : -1,
+ emph: selectedLayer === id,
+ });
+ });
+ const phone = rect.width < 520;
+ for (let i = 0; i < 7; i++) {
+ const a = stackAngle(3 * i, 21);
+ const local = new THREE.Vector3(Math.cos(a) * baseR(), baseY() + 0.02, Math.sin(a) * baseR());
+ const world = local.clone();
+ root.localToWorld(world);
+ const center = new THREE.Vector3(0, baseY(), 0);
+ root.localToWorld(center);
+ items.push({
+ key: "sin-" + i,
+ text: SINS[i],
+ color: "#f3c0c0",
+ world,
+ center,
+ priority: 1,
+ optional: false,
+ kind: "sin",
+ side: Math.cos(a) >= 0 ? 1 : -1,
+ emph: selectedLayer === "base",
+ });
+ }
+ if (!phone) {
+ addPointLabels(items, "three", 0, false);
+ addPointLabels(items, "five", 0, false);
+ addPointLabels(items, "eight", 0, false);
+ addPointLabels(items, "thirteen", 0, false);
+ const baseCenter = new THREE.Vector3(0, baseY(), 0);
+ root.localToWorld(baseCenter);
+ for (let k = 0; k < 21; k++) {
+ const kind = k % 3;
+ if (kind === 0) continue;
+ const i = Math.floor(k / 3);
+ const f = kind === 2 ? (10 - yourApathy[i]) / 10 : 1;
+ const local = stackPoint(21, k, baseR() * f, baseY());
+ const world = local.clone();
+ root.localToWorld(world);
+ items.push({
+ key: "base-" + k,
+ text: kind === 1 ? "their" : "your",
+ color: kind === 1 ? "#ffe3b0" : "#c4e2ff",
+ world,
+ center: baseCenter,
+ priority: 0,
+ optional: false,
+ kind: "apathy",
+ layer: "base",
+ emph: selectedLayer === "base",
+ });
+ }
+ }
+ if (selectedLayer && selectedLayer !== "eight" && selectedLayer !== "thirteen" && selectedLayer !== "three" && selectedLayer !== "five" && selectedLayer !== "base" && POINT_NAMES[selectedLayer]) {
+ addPointLabels(items, selectedLayer, 0, false);
+ }
+ items.sort((a, b) => a.priority - b.priority);
+ const used = new Set();
+ const leaders = [];
+ const clampBox = (box) => {
+ const inset = rect.width < 520 ? 6 : 8;
+ box.x = Math.max(inset, Math.min(rect.width - box.w - inset, box.x));
+ box.y = Math.max(inset, Math.min(rect.height - box.h - inset, box.y));
+ return box;
+ };
+ const zoomed = camera.position.distanceTo(controls.target) < 6.8;
+ const measured = items.map((item) => {
+ const p = projectPoint(item.world, rect);
+ const node = ensureLabelNode(item.key, item.text, item.color);
+ used.add(item.key);
+ if (zoomed && (p.x < -4 || p.y < -4 || p.x > rect.width + 4 || p.y > rect.height + 4)) {
+  node.el.style.display = "none";
+  return null;
+ }
+ node.el.style.display = "block";
+ node.el.className = "scene-label " + item.kind + (item.emph ? " emph" : "");
+ if (node.el.dataset.measured !== item.text) {
+ node.w = Math.ceil(node.el.offsetWidth || 48);
+ node.h = Math.max(14, Math.ceil(node.el.offsetHeight || 14));
+ node.el.dataset.measured = item.text;
+ }
+ const w = node.w;
+ const h = node.h;
+ let far = false;
+ let dx = item.side || 1;
+ let dy = 0;
+ if (item.center) {
+ const c = projectPoint(item.center, rect);
+ dx = p.x - c.x;
+ dy = p.y - c.y;
+ const len = Math.hypot(dx, dy) || 1;
+ dx /= len; dy /= len;
+ }
+ let depth = 0;
+ if (item.center) {
+  const pointDist = item.world.distanceTo(camera.position);
+  const centerDist = item.center.distanceTo(camera.position);
+  const span = Math.max(0.28, item.center.distanceTo(item.world) * 0.9);
+  depth = Math.max(0, Math.min(1, (pointDist - centerDist) / span));
+  far = depth > 0.28;
+ }
+ const fade = item.kind === "point" || item.kind === "sin" || item.kind === "apathy" ? depth : 0;
+ node.el.style.opacity = String(Math.max(0.62, 1 - fade * 0.38));
+ node.el.style.fontSize = Math.max(12, item.kind === "point" ? 13 - fade : (item.kind === "layer" ? 13 : 12)) + "px";
+ node.w = Math.ceil(node.el.offsetWidth || w);
+ node.h = Math.max(14, Math.ceil(node.el.offsetHeight || h));
+ if (far) node.el.classList.add("far");
+ node.el.dataset.far = far ? "1" : "0";
+ return { item, node, p, w: node.w, h: node.h, dx, dy, far, fade };
+ }).filter(Boolean);
+ const boxes = measured.map((m) => {
+ const gap = m.item.kind === "layer" ? 28 : m.item.kind === "sin" ? 16 : m.item.kind === "apathy" ? 11 : (m.item.layer === "thirteen" ? 28 : m.item.layer === "eight" ? 20 : 16);
+ let cx = m.p.x + m.dx * (gap + m.w * 0.55);
+ let cy = m.p.y + m.dy * (gap + m.h * 0.55);
+ if (m.item.kind === "layer" && m.item.layer === "god") { cx = m.p.x; cy = m.p.y - 18; }
+ else if (m.item.kind === "layer" && m.item.layer === "child") { cx = m.p.x + 42; cy = m.p.y - 8; }
+ else if (m.item.kind === "layer" && m.item.layer === "two") { cx = m.p.x + 58; cy = m.p.y - 16; }
+ else if (m.item.kind === "layer" && ["three", "five", "eight", "thirteen", "base"].indexOf(m.item.layer) >= 0) {
+ cx = rect.width - (rect.width < 520 ? 8 : 28) - m.w / 2;
+ cy = m.p.y + (rect.width < 520 && (m.item.layer === "thirteen" || m.item.layer === "base") ? 16 : 0);
+ m.column = true;
+ }
+ else if (m.item.kind === "layer" && m.item.layer === "seven") {
+ cx = m.p.x - (18 + m.w * 0.55);
+ cy = m.p.y;
+ } else if (m.item.kind === "layer") {
+ const side = m.item.side || (m.p.x >= rect.width / 2 ? 1 : -1);
+ cx = m.p.x + side * (22 + m.w * 0.55);
+ cy = m.p.y;
+ } else if (m.item.kind === "sin" || m.item.kind === "apathy" || m.item.kind === "point") {
+  const reach = (m.item.kind === "sin" ? (rect.width < 520 ? 16 : 22) : (m.far ? 14 : 12)) + Math.max(m.w, m.h) * (rect.width < 520 ? 0.28 : 0.42);
+  cx = m.p.x + m.dx * reach;
+  cy = m.p.y + m.dy * reach;
+  if (m.p.y > rect.height - (zoomed ? 64 : 42)) cy = m.p.y - (10 + m.h);
+ }
+ return clampBox({ x: cx - m.w / 2, y: cy - m.h / 2, w: m.w, h: m.h, m });
+ });
+ const separate = (passes, push) => {
+ for (let pass = 0; pass < passes; pass++) {
+ for (let i = 0; i < boxes.length; i++) {
+ for (let j = i + 1; j < boxes.length; j++) {
+ const a = boxes[i], b = boxes[j];
+ if (!boxesOverlap(a, b)) continue;
+ const acx = a.x + a.w / 2, acy = a.y + a.h / 2;
+ const bcx = b.x + b.w / 2, bcy = b.y + b.h / 2;
+ let sx = acx - bcx, sy = acy - bcy;
+ const sl = Math.hypot(sx, sy) || 1;
+ a.x += (sx / sl) * push; a.y += (sy / sl) * push;
+ b.x -= (sx / sl) * push; b.y -= (sy / sl) * push;
+ if (a.m.item.center) { a.x += a.m.dx * 0.6; a.y += a.m.dy * 0.6; }
+ if (b.m.item.center) { b.x += b.m.dx * 0.6; b.y += b.m.dy * 0.6; }
+ clampBox(a); clampBox(b);
+ }
+ }
+ }
+ };
+ separate(18, 2.8);
+ boxes.forEach((box) => {
+ const m = box.m;
+ if (!m.item.center || m.item.kind === "layer") return;
+ const c = projectPoint(m.item.center, rect);
+ const cx = box.x + box.w / 2, cy = box.y + box.h / 2;
+ const pointDist = Math.hypot(m.p.x - c.x, m.p.y - c.y);
+ const labelDist = Math.hypot(cx - c.x, cy - c.y);
+ if (labelDist < pointDist + 10) {
+ box.x += m.dx * (pointDist + 16 - labelDist);
+ box.y += m.dy * (pointDist + 16 - labelDist);
+ clampBox(box);
+ }
+ });
+ separate(8, 2.4);
+ boxes.forEach((box) => {
+ const m = box.m;
+ if (!m.item.center || m.item.kind === "layer") return;
+ const c = projectPoint(m.item.center, rect);
+ const pointDist = Math.hypot(m.p.x - c.x, m.p.y - c.y);
+ let cx = box.x + box.w / 2, cy = box.y + box.h / 2;
+ let labelDist = Math.hypot(cx - c.x, cy - c.y);
+ if (labelDist + 1 < pointDist + 12) {
+ const need = pointDist + 18;
+ const scale = need / Math.max(1, labelDist);
+ box.x = c.x + (cx - c.x) * scale - box.w / 2;
+ box.y = c.y + (cy - c.y) * scale - box.h / 2;
+ if (m.far) box.y -= 10;
+ clampBox(box);
+ m.node.el.style.transform = "translate(" + Math.round(box.x) + "px," + Math.round(box.y) + "px)";
+ m.node.ox = box.x - m.p.x;
+ m.node.oy = box.y - m.p.y;
+ }
+ });
+ const octaveCenter = new THREE.Vector3(0, layerYOf("eight"), 0);
+ root.localToWorld(octaveCenter);
+ const octaveC = projectPoint(octaveCenter, rect);
+ const octaveLocal = stackPoint(8, 0, layerROf("eight"), layerYOf("eight"));
+ root.localToWorld(octaveLocal);
+ const octaveEdge = projectPoint(octaveLocal, rect);
+ boxes.forEach((box) => {
+ if (!box.m || box.m.item.layer !== "thirteen") return;
+ const cx = box.x + box.w / 2, cy = box.y + box.h / 2;
+ const insideOctave = Math.hypot(cx - octaveC.x, cy - octaveC.y) < Math.hypot(octaveEdge.x - octaveC.x, octaveEdge.y - octaveC.y) + 8;
+ if (insideOctave || cy < box.m.p.y - 6) {
+ box.y += 18;
+ box.x += box.m.dx * 10;
+ clampBox(box);
+ }
+ });
+ boxes.forEach((box) => {
+  const m = box.m;
+  if (!m.far || !m.item.center || m.item.kind === "layer") return;
+  const c = projectPoint(m.item.center, rect);
+  const pointDist = Math.hypot(m.p.x - c.x, m.p.y - c.y);
+  const cx = box.x + box.w / 2, cy = box.y + box.h / 2;
+  const labelDist = Math.hypot(cx - c.x, cy - c.y);
+  const need = pointDist + Math.max(26, Math.max(m.w, m.h) * 0.42);
+  if (labelDist < need) {
+   const scale = need / Math.max(1, labelDist);
+   box.x = c.x + (cx - c.x) * scale - box.w / 2;
+   box.y = c.y + (cy - c.y) * scale - box.h / 2;
+   clampBox(box);
+  }
+ });
+ separate(24, 3.2);
+ const column = boxes.filter((box) => box.m && box.m.column).sort((a, b) => a.y - b.y);
+ column.forEach((box, idx) => {
+  box.x = rect.width - box.w - 28;
+  if (idx > 0 && box.y < column[idx - 1].y + column[idx - 1].h + 4) box.y = column[idx - 1].y + column[idx - 1].h + 4;
+  clampBox(box);
+ });
+ separate(10, 2.6);
+ column.forEach((box) => { box.x = rect.width - box.w - 28; clampBox(box); });
+ boxes.forEach((box) => {
+  if (!box.m || box.m.column) return;
+  column.forEach((title) => {
+   if (!boxesOverlap(box, title)) return;
+   box.x = Math.min(box.x, title.x - box.w - 8);
+   if (boxesOverlap(box, title)) box.y = title.y + title.h + 6;
+   clampBox(box);
+  });
+ });
+ separate(8, 2.2);
+ column.forEach((box) => { box.x = rect.width - box.w - 28; clampBox(box); });
+ boxes.forEach((box) => {
+  if (!box.m || box.m.column) return;
+  column.forEach((title) => {
+   if (!boxesOverlap(box, title)) return;
+   box.x = Math.min(box.x, title.x - box.w - 8);
+   clampBox(box);
+  });
+ });
+ const anchorFar = () => {
+  boxes.forEach((box) => {
+   const m = box.m;
+   if (!m.item.center || m.item.kind === "layer" || m.column) return;
+   const c = projectPoint(m.item.center, rect);
+   let dx = m.p.x - c.x, dy = m.p.y - c.y;
+   const len = Math.hypot(dx, dy) || 1;
+   dx /= len; dy /= len;
+   if (m.far && dy < -0.35) {
+    dx += dx >= 0 ? 0.85 : -0.85;
+    const n = Math.hypot(dx, dy) || 1;
+    dx /= n; dy /= n;
+   }
+   const pointDist = Math.hypot(m.p.x - c.x, m.p.y - c.y);
+   const phoneNow = rect.width < 520;
+   const reach = pointDist + Math.max(phoneNow ? 12 : 16, Math.max(m.w, m.h) * (phoneNow ? 0.28 : 0.42)) + (m.far ? 4 : 2);
+   box.x = c.x + dx * reach - box.w / 2;
+   box.y = c.y + dy * reach - box.h / 2;
+   clampBox(box);
+  });
+ };
+ const keepFarOut = () => {
+  boxes.forEach((box) => {
+   const m = box.m;
+   if (!m.item.center || m.item.kind === "layer" || m.column) return;
+   const c = projectPoint(m.item.center, rect);
+   const cx = box.x + box.w / 2, cy = box.y + box.h / 2;
+   const pointDist = Math.hypot(m.p.x - c.x, m.p.y - c.y);
+   const labelDist = Math.hypot(cx - c.x, cy - c.y);
+   const phoneNow = rect.width < 520;
+   const need = pointDist + Math.max(phoneNow ? 10 : 14, Math.max(m.w, m.h) * (phoneNow ? 0.26 : 0.38)) + (m.far ? 3 : 2);
+   if (labelDist + 1 < need) {
+    let dx = m.dx, dy = m.dy;
+    if (m.far && dy < -0.35) {
+     dx += dx >= 0 ? 0.85 : -0.85;
+     const n = Math.hypot(dx, dy) || 1;
+     dx /= n; dy /= n;
+    }
+    box.x = c.x + dx * need - box.w / 2;
+    box.y = c.y + dy * need - box.h / 2;
+    clampBox(box);
+   }
+  });
+ };
+ anchorFar();
+ for (let pass = 0; pass < 14; pass++) {
+  separate(1, 2.4);
+  keepFarOut();
+  column.forEach((box) => { box.x = rect.width - box.w - 28; clampBox(box); });
+  boxes.forEach((box) => {
+   if (!box.m || box.m.column) return;
+   column.forEach((title) => {
+    if (!boxesOverlap(box, title)) return;
+    box.x = Math.min(box.x, title.x - box.w - 8);
+    clampBox(box);
+   });
+  });
+ }
+ keepFarOut();
+ separate(10, 1.8);
+ keepFarOut();
+ boxes.forEach((box) => {
+  if (!box.m || box.m.column) return;
+  column.forEach((title) => {
+   if (!boxesOverlap(box, title)) return;
+   box.x = Math.min(box.x, title.x - box.w - 8);
+   if (boxesOverlap(box, title)) box.y = title.y - box.h - 4;
+   clampBox(box);
+  });
+ });
+ keepFarOut();
+ boxes.forEach((box) => {
+  if (!box.m || box.m.column) return;
+  column.forEach((title) => {
+   if (!boxesOverlap(box, title)) return;
+   const below = title.y + title.h + 4;
+   const above = title.y - box.h - 4;
+   box.y = below + box.h < rect.height - 3 ? below : above;
+   if (boxesOverlap(box, title)) box.x = Math.min(box.x, title.x - box.w - 8);
+   clampBox(box);
+  });
+ });
+ boxes.forEach((box) => {
+  if (!box.m || box.m.column) return;
+  column.forEach((title) => {
+   if (!boxesOverlap(box, title)) return;
+   box.x = Math.min(box.x, title.x - box.w - 8);
+   if (boxesOverlap(box, title)) box.y = Math.min(rect.height - box.h - 3, title.y + title.h + 6);
+   clampBox(box);
+  });
+ });
+ separate(6, 1.6);
+ column.forEach((box) => { box.x = rect.width - box.w - 28; clampBox(box); });
+ boxes.forEach((box) => {
+  if (!box.m || box.m.column) return;
+  column.forEach((title) => {
+   if (!boxesOverlap(box, title)) return;
+   box.x = Math.min(box.x, title.x - box.w - 8);
+   clampBox(box);
+  });
+ });
+ separate(16, 2.2);
+ boxes.forEach((box) => {
+  const m = box.m;
+  if (!m.item.center || m.item.kind === "layer" || m.column) return;
+  const cx = box.x + box.w / 2, cy = box.y + box.h / 2;
+  const gap = Math.hypot(cx - m.p.x, cy - m.p.y);
+  if (gap > 40) {
+   const pull = 40 / gap;
+   box.x = m.p.x + (cx - m.p.x) * pull - box.w / 2;
+   box.y = m.p.y + (cy - m.p.y) * pull - box.h / 2;
+   clampBox(box);
+  }
+ });
+ separate(12, 1.8);
+ boxes.forEach((box) => {
+  const m = box.m;
+  if (!m.item.center || m.item.kind === "layer" || m.column) return;
+  boxes.forEach((other) => {
+   if (other === box || !boxesOverlap(box, other)) return;
+   const tx = -(m.p.y - (m.item.center ? projectPoint(m.item.center, rect).y : m.p.y));
+   const ty = m.p.x - (m.item.center ? projectPoint(m.item.center, rect).x : m.p.x);
+   const tl = Math.hypot(tx, ty) || 1;
+   box.x += (tx / tl) * 8;
+   box.y += (ty / tl) * 8;
+   clampBox(box);
+  });
+ });
+ separate(8, 1.5);
+ if (rect.width < 520) {
+  let ringBottom = 0;
+  for (let i = 0; i < 21; i++) {
+   const local = stackPoint(21, i, baseR(), baseY());
+   root.localToWorld(local);
+   ringBottom = Math.max(ringBottom, projectPoint(local, rect).y);
+  }
+  boxes.forEach((box) => {
+   if (!box.m || (box.m.item.layer !== "thirteen" && box.m.item.layer !== "base")) return;
+   if (box.y < ringBottom + 8) box.y = ringBottom + (box.m.item.layer === "thirteen" ? 10 : 28);
+   box.x = Math.min(box.x, rect.width - box.w - 6);
+   clampBox(box);
+  });
+  const greed = boxes.find((box) => box.m && box.m.item.text === "Greed");
+  const envy = boxes.find((box) => box.m && box.m.item.text === "Envy");
+  if (greed && envy && boxesOverlap(greed, envy)) {
+   greed.y -= 10;
+   envy.y += 10;
+   clampBox(greed);
+   clampBox(envy);
+  }
+ }
+ boxes.forEach((box) => {
+  if (box.y + box.h > rect.height - 10) box.y = Math.max(8, rect.height - box.h - 10);
+ });
+ if (zoomed) {
+  const bottom = boxes.filter((box) => box.y + box.h > rect.height - 28).sort((a, b) => a.x - b.x);
+  bottom.forEach((box, idx) => {
+   if (idx % 2 === 1) box.y = Math.max(8, box.y - (box.h + 6));
+  });
+ }
+ separate(6, 1.4);
+ if (rect.width < 520) {
+  const ringBox = (n, r, y) => {
+   let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+   for (let i = 0; i < n; i++) {
+    const local = stackPoint(n, i, r, y);
+    root.localToWorld(local);
+    const p = projectPoint(local, rect);
+    minX = Math.min(minX, p.x); maxX = Math.max(maxX, p.x);
+    minY = Math.min(minY, p.y); maxY = Math.max(maxY, p.y);
+   }
+   return { minX, maxX, minY, maxY };
+  };
+  const thirteenRing = ringBox(13, layerROf("thirteen"), layerYOf("thirteen"));
+  const baseRing = ringBox(21, baseR(), baseY());
+  const titleY = Math.min(rect.height - 40, baseRing.maxY + 8);
+  boxes.forEach((box) => {
+   if (!box.m || box.m.item.layer !== "thirteen") return;
+   box.x = 6;
+   box.y = titleY;
+   clampBox(box);
+  });
+  boxes.forEach((box) => {
+   if (!box.m || box.m.item.layer !== "base") return;
+   box.x = rect.width - box.w - 6;
+   box.y = titleY;
+   clampBox(box);
+  });
+  boxes.forEach((box) => {
+   if (!box.m || box.m.column || box.m.item.kind === "layer") return;
+   const titles = boxes.filter((other) => other.m && (other.m.item.layer === "thirteen" || other.m.item.layer === "base"));
+   titles.forEach((title) => {
+    if (!boxesOverlap(box, title)) return;
+    if (box.m.p.y < title.y) box.y = title.y - box.h - 6;
+    else box.y = title.y + title.h + 6;
+    clampBox(box);
+   });
+  });
+  const greed = boxes.find((box) => box.m && box.m.item.text === "Greed");
+  const envy = boxes.find((box) => box.m && box.m.item.text === "Envy");
+  if (greed && envy) {
+   const gapX = Math.max(greed.x, envy.x) - Math.min(greed.x + greed.w, envy.x + envy.w);
+   const gapY = Math.max(greed.y, envy.y) - Math.min(greed.y + greed.h, envy.y + envy.h);
+   if (gapX < 8 && gapY < 6) {
+    greed.x -= 8;
+    envy.x += 8;
+    clampBox(greed);
+    clampBox(envy);
+   }
+  }
+ }
+ boxes.forEach((box) => {
+ const m = box.m;
+ m.node.el.style.transform = "translate(" + Math.round(box.x) + "px," + Math.round(box.y) + "px)";
+ m.node.ox = box.x - m.p.x;
+ m.node.oy = box.y - m.p.y;
+ const lx = box.x + box.w / 2;
+ const ly = box.y + box.h / 2;
+ const gap = Math.hypot(lx - m.p.x, ly - m.p.y);
+ if ((m.item.kind === "sin" || m.item.kind === "point" || m.item.kind === "apathy") && gap > 16 && gap < 46) {
+ leaders.push({ x1: m.p.x, y1: m.p.y, x2: lx, y2: ly, color: m.item.color });
+ }
+ if (m.column) leaders.push({ x1: m.p.x, y1: m.p.y, x2: box.x, y2: ly, color: m.item.color });
+ });
+ sceneLabelNodes.forEach((node) => {
+ if (!used.has(node.key)) node.el.style.display = "none";
+ });
+ clearLeaders();
+ leaders.forEach((ln) => addLeader(ln.x1, ln.y1, ln.x2, ln.y2, ln.color));
+ if (phoneNameLegend) {
+ phoneNameLegend.hidden = !phone;
+ phoneNameLegend.classList.toggle("show", phone);
+ }
+ labelFollow = measured.map((m) => {
+ const local = m.item.world.clone();
+ root.worldToLocal(local);
+ const centerLocal = m.item.center ? m.item.center.clone() : null;
+ if (centerLocal) root.worldToLocal(centerLocal);
+ return { node: m.node, local, center: centerLocal, ox: m.node.ox, oy: m.node.oy };
+ });
+}
+function followSceneLabels() {
+ if (!labelFollow || !canvas) return;
+ const rect = canvas.getBoundingClientRect();
+ root.updateMatrixWorld(true);
+ labelFollow.forEach((row) => {
+ if (!row.node || row.node.el.style.display === "none") return;
+ const world = row.local.clone();
+ root.localToWorld(world);
+ const p = projectPoint(world, rect);
+ row.node.el.style.transform = "translate(" + Math.round(p.x + row.ox) + "px," + Math.round(p.y + row.oy) + "px)";
+ if (row.center) {
+  const c = row.center.clone();
+  root.localToWorld(c);
+  const pointDist = world.distanceTo(camera.position);
+  const centerDist = c.distanceTo(camera.position);
+  const span = Math.max(0.28, c.distanceTo(world) * 0.9);
+  const fade = Math.max(0, Math.min(1, (pointDist - centerDist) / span));
+  row.node.el.style.opacity = String(Math.max(0.62, 1 - fade * 0.38));
+  row.node.el.style.fontSize = Math.max(12, 13 - fade) + "px";
+ }
+ });
+}
+function leanState() {
+ let lx = 0, lz = 0;
+ yourApathy.forEach((a, i) => {
+ const ang = stackAngle(3 * i + 2, 21);
+ lx -= (a / 10) * 1.15 * Math.cos(ang);
+ lz -= (a / 10) * 1.15 * Math.sin(ang);
+ });
+ const mag = Math.hypot(lx, lz);
+ let best = 0;
+ yourApathy.forEach((a, i) => { if (a > yourApathy[best]) best = i; });
+ const raised = yourApathy.filter((a) => a > 0).length;
+ const text = mag < 0.001
+ ? "Beam straight: the base is even."
+ : "Beam leans away from " + SINS[best] + (raised > 1 ? " and the other raised apathies" : "") + ".";
+ return { lx, lz, mag, text };
+}
+function beamCurve(lean) {
+ const curve = new THREE.Curve();
+ const reach = layerROf("eight") * 0.72;
+ const p0 = new THREE.Vector3(0, baseY(), 0);
+ const p1 = new THREE.Vector3(lean.lx * reach * 1.22, lerp(baseY(), tipY(), 0.28), lean.lz * reach * 1.22);
+ const p2 = new THREE.Vector3(lean.lx * reach * 1.92, lerp(baseY(), tipY(), 0.68), lean.lz * reach * 1.92);
+ const p3 = new THREE.Vector3(0, tipY(), 0);
+ curve.getPoint = function (t, optionalTarget) {
+  const point = optionalTarget || new THREE.Vector3();
+  const u = 1 - t;
+  const x = u * u * u * p0.x + 3 * u * u * t * p1.x + 3 * u * t * t * p2.x + t * t * t * p3.x;
+  const y = u * u * u * p0.y + 3 * u * u * t * p1.y + 3 * u * t * t * p2.y + t * t * t * p3.y;
+  const z = u * u * u * p0.z + 3 * u * u * t * p1.z + 3 * u * t * t * p2.z + t * t * t * p3.z;
+  return point.set(x, y, z);
+ };
+ return curve;
+}
+function setBeamTube(mesh, curve, radius) {
+ if (!mesh) return;
+ if (mesh.geometry) mesh.geometry.dispose();
+ mesh.geometry = new THREE.TubeGeometry(curve, QUALITY.low ? 36 : 64, radius, QUALITY.low ? 8 : 10, false);
+ mesh.position.set(0, 0, 0);
+ mesh.quaternion.identity();
+ mesh.scale.set(1, 1, 1);
+}
+function updateStackDynamics() {
+ const y8 = layerYOf("eight");
+ const r8 = layerROf("eight");
+ for (let i = 0; i < 8; i++) {
+ const p = stackPoint(8, i, r8, y8);
+ if (octaveDots[i]) octaveDots[i].position.copy(p);
+ }
+ updateSoul(timeT);
+ for (let i = 0; i < 7; i++) {
+ const f = (10 - yourApathy[i]) / 10;
+ const p = stackPoint(21, 3 * i + 2, baseR() * f, baseY());
+ if (yourApathyDots[i]) yourApathyDots[i].position.copy(p);
+ }
+ const lean = leanState();
+ const leanKey = lean.lx.toFixed(4) + "," + lean.lz.toFixed(4);
+ if (leanKey !== lastLeanKey) {
+  lastLeanKey = leanKey;
+  const curve = beamCurve(lean);
+  setBeamTube(stackBeamLow, curve, 0.028);
+  setBeamTube(stackBeamHigh, curve, 0.07);
+ }
+ if (stackAxis && stackAxis.material) {
+  stackAxis.material.transparent = true;
+  stackAxis.material.opacity = lean.mag > 0.001 ? 0.16 : 1;
+  stackAxis.material.depthWrite = lean.mag <= 0.001;
+ }
+ const leanEl = document.getElementById("beamLean");
+ if (leanEl) leanEl.textContent = lean.text;
+}
+function applyLayerHighlight() {
+ const dim = selectedLayer ? 0.28 : 1;
+ stackG.traverse((obj) => {
+ if (!obj.userData || !obj.userData.layerId || !obj.material) return;
+ const on = !selectedLayer || obj.userData.layerId === selectedLayer;
+ const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+ mats.forEach((m) => {
+ if (m.opacity == null) return;
+ if (m.userData.baseOpacity == null) m.userData.baseOpacity = m.opacity;
+ m.transparent = true;
+ if (!selectedLayer) m.opacity = m.userData.baseOpacity;
+ else m.opacity = on ? Math.max(m.userData.baseOpacity, 0.92) : m.userData.baseOpacity * dim;
+ });
+ if (obj.isMesh && obj.userData.baseScale == null) obj.userData.baseScale = obj.scale.x || 1;
+ if (obj.isMesh && !obj.userData.keepScale) {
+ const s = (obj.userData.baseScale || 1) * (on && selectedLayer ? 1.28 : 1);
+ obj.scale.setScalar(s);
+ }
+ });
+}
+function selectLayer(id) {
+ selectedLayer = id;
+ const copy = LAYER_COPY[id];
+ const explain = document.getElementById("layerExplain");
+ if (explain && copy) explain.textContent = copy.title + ". " + copy.text;
+ document.querySelectorAll("#layerList button").forEach((btn) => {
+ btn.setAttribute("aria-pressed", btn.getAttribute("data-layer") === id ? "true" : "false");
+ });
+ applyLayerHighlight();
+ if (stageView) stageView.style.minHeight = id === "base" ? (window.innerWidth < 640 ? "1040px" : "860px") : "";
+ resize();
+}
+function rebuildStack() {
+ clearGroup(stackG);
+ stackG.userData.corners = {};
+ layerPick.length = 0;
+ octaveDots.length = 0;
+ yourApathyDots.length = 0;
+ stackBeamLow = null;
+ stackBeamHigh = null;
+ stackAxis = null;
+ lastLeanKey = "";
+
+ const glow = new THREE.Mesh(
+ new THREE.SphereGeometry(0.2, QUALITY.low ? 14 : 22, QUALITY.low ? 14 : 22),
+ new THREE.MeshBasicMaterial({ color: 0xfff8d0, transparent: true, opacity: 0.42, depthWrite: false, blending: THREE.AdditiveBlending })
+ );
+ glow.position.set(0, tipY(), 0);
+ stackG.add(markLayer(glow, "god"));
+ const glowOuter = new THREE.Mesh(
+ new THREE.SphereGeometry(0.32, QUALITY.low ? 12 : 18, QUALITY.low ? 12 : 18),
+ new THREE.MeshBasicMaterial({ color: 0xffe08a, transparent: true, opacity: 0.16, depthWrite: false, blending: THREE.AdditiveBlending })
+ );
+ glowOuter.position.set(0, tipY(), 0);
+ stackG.add(markLayer(glowOuter, "god"));
+
+ const childY = layerYOf("child");
+ const childMesh = new THREE.Mesh(
+ new THREE.SphereGeometry(0.11, QUALITY.low ? 14 : 22, QUALITY.low ? 14 : 22),
+ new THREE.MeshStandardMaterial({ color: 0xfff1c4, emissive: 0xf2c6a0, emissiveIntensity: 0.55, roughness: 0.28, metalness: 0.12 })
+ );
+ childMesh.position.set(0, childY, 0);
+ stackG.add(markLayer(childMesh, "child"));
+
+ const twoPts = addRing("two", 2, layerYOf("two"), layerROf("two"), COL_TWO);
+ twoPts.forEach((p) => addDot("two", p, COL_TWO, 0.095));
+
+ const threePts = addRing("three", 3, layerYOf("three"), layerROf("three"), COL_THREE);
+ threePts.forEach((p) => addDot("three", p, COL_THREE, 0.095));
+
+ const fivePts = addRing("five", 5, layerYOf("five"), layerROf("five"), COL_FIVE);
+ fivePts.forEach((p) => addDot("five", p, COL_FIVE, 0.095));
+
+ const eightPts = addRing("eight", 8, layerYOf("eight"), layerROf("eight"), COL_EIGHT);
+ eightPts.forEach((p, i) => { octaveDots[i] = addDot("eight", p, COL_EIGHT, 0.09); });
+
+ const seven = new THREE.Mesh(
+ new THREE.CylinderGeometry(0.22, 0.22, 0.12, 7),
+ new THREE.MeshStandardMaterial({ color: 0x1a4a38, emissive: COL_SEVEN, emissiveIntensity: 0.42, roughness: 0.28, metalness: 0.22 })
+ );
+ seven.position.set(0, layerYOf("seven"), 0);
+ stackG.add(markLayer(seven, "seven"));
+ const sevenPts = [];
+ for (let i = 0; i < 7; i++) sevenPts.push(stackPoint(7, i, 0.26, layerYOf("seven")));
+ addPolyEdges("seven", sevenPts, COL_SEVEN, EDGE_RADIUS, true);
+ stackG.userData.corners = stackG.userData.corners || {};
+ stackG.userData.corners.seven = 7;
+
+ const thirteenPts = addRing("thirteen", 13, layerYOf("thirteen"), layerROf("thirteen"), COL_THIRTEEN);
+ thirteenPts.forEach((p) => addDot("thirteen", p, COL_THIRTEEN, 0.085));
+
+ const basePts = [];
+ for (let i = 0; i < 21; i++) basePts.push(stackPoint(21, i, baseR(), baseY()));
+ addPolyEdges("base", basePts, GOLD, EDGE_RADIUS + 0.012, true);
+ stackG.userData.corners.base = 21;
+
+ for (let k = 0; k < 21; k++) {
+ const kind = k % 3;
+ const i = Math.floor(k / 3);
+ const p = stackPoint(21, k, baseR(), baseY());
+ let mesh;
+ if (kind === 0) {
+ mesh = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.18, 0.18), solidMat(RIM, 0.36));
+ } else if (kind === 1) {
+ mesh = new THREE.Mesh(new THREE.OctahedronGeometry(0.155), solidMat(COL_THEIR, 0.42));
+ } else {
+ mesh = new THREE.Mesh(new THREE.SphereGeometry(0.145, QUALITY.low ? 14 : 20, QUALITY.low ? 14 : 20), solidMat(COL_A, 0.42));
+ yourApathyDots[i] = mesh;
+ }
+ mesh.position.copy(p);
+ stackG.add(markLayer(mesh, "base"));
+ }
+
+ const axis = new THREE.Mesh(
+ new THREE.CylinderGeometry(0.028, 0.034, tipY() - baseY(), QUALITY.low ? 10 : 16),
+ solidMat(COL_AXIS, 0.4)
+ );
+ axis.position.y = (tipY() + baseY()) / 2;
+ axis.userData.keepScale = true;
+ stackAxis = axis;
+ stackG.add(markLayer(axis, "axis"));
+
+ const beamMatStack = new THREE.MeshBasicMaterial({
+ color: 0xffe7a0, transparent: true, opacity: 0.62,
+ depthWrite: false, blending: THREE.AdditiveBlending,
+ });
+ const beamGlowMatStack = new THREE.MeshBasicMaterial({
+ color: 0xffd978, transparent: true, opacity: 0.22,
+ depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
+ });
+ const startCurve = beamCurve({ lx: 0, lz: 0 });
+ stackBeamLow = new THREE.Mesh(new THREE.TubeGeometry(startCurve, QUALITY.low ? 36 : 64, 0.028, QUALITY.low ? 8 : 10, false), beamMatStack);
+ stackBeamHigh = new THREE.Mesh(new THREE.TubeGeometry(startCurve, QUALITY.low ? 36 : 64, 0.07, QUALITY.low ? 8 : 10, false), beamGlowMatStack);
+ stackBeamLow.userData.keepScale = true;
+ stackBeamHigh.userData.keepScale = true;
+ markLayer(stackBeamLow, "axis");
+ markLayer(stackBeamHigh, "god");
+ stackG.add(stackBeamLow, stackBeamHigh);
+
+ updateStackDynamics();
+ applyLayerHighlight();
+ layoutSceneLabels(true);
 }
 
 const CLOUD_COUNT = 120;
@@ -640,17 +1997,13 @@ beamGlow.rotation.x = -Math.PI / 2;
 beamGlow.position.y = baseY() + 0.01;
 beamG.add(beamGlow);
 
-function scoreToRadius(score, maxR) {
+function scoreRadius(cornerRadius, score) {
  const s = Math.max(0, Math.min(10, Number(score) || 0));
- // Soul shield (default): armor of God around us -- 10 near center, low scores toward the inner rim.
- if (!invertView) {
- const s1 = Math.max(1, Math.min(10, s || 1));
- return maxR * (1 - (s1 - 1) / 9);
- }
- // Invert: armor of God around hell -- 0 far from n-gon surfaces, perfect 10s near the surface.
- const far = maxR * 2.2;
- const near = maxR * 1.02;
- return far + (near - far) * (s / 10);
+ const along = invertView ? s / 10 : 1 - s / 10;
+ return cornerRadius * along;
+}
+function scoreToRadius(score, maxR) {
+ return scoreRadius(maxR, score);
 }
 function scoreIntensity(score) {
  const s = Math.max(0, Math.min(10, Number(score) || 0)) / 10;
@@ -661,6 +2014,342 @@ function scoreDotSize(score) {
  return 0.035 + scoreIntensity(score) * 0.055;
 }
 
+function exampleScoresAt(ex, t) {
+ const t3 = lerpKey(ex.tier3, t);
+ const pn = lerpKey(ex.paine, t);
+ return {
+ three: { Creator: t3.Creator, Mission: t3.Mission, Reality: t3.Reality },
+ five: { Puzzler: pn.Puzzler, Adam: pn.Adam, Israel: pn.Israel, Ender: pn.Nender, Eve: pn.Eve },
+ eight: {
+ Humility: octaveVals[0], Charity: octaveVals[1], Chastity: octaveVals[2], Kindness: octaveVals[3],
+ Temperance: octaveVals[4], Patience: octaveVals[5], Diligence: octaveVals[6], Care: octaveVals[7],
+ },
+ thirteen: { ...thirteenVals },
+ };
+}
+function currentScores() {
+ return {
+ three: { ...threeVals },
+ five: { ...fiveVals },
+ eight: {
+ Humility: octaveVals[0], Charity: octaveVals[1], Chastity: octaveVals[2], Kindness: octaveVals[3],
+ Temperance: octaveVals[4], Patience: octaveVals[5], Diligence: octaveVals[6], Care: octaveVals[7],
+ },
+ thirteen: { ...thirteenVals },
+ };
+}
+function soulVertex(level, index, count, score) {
+ const cornerR = layerROf(level);
+ const r = scoreRadius(cornerR, score);
+ return stackPoint(count, index, r, layerYOf(level));
+}
+function loftPair(lower, upper, positions) {
+ const n = lower.length, m = upper.length;
+ let i = 0, j = 0;
+ while (i < n || j < m) {
+ const a = lower[i % n];
+ const b = upper[j % m];
+ const iFrac = (i + 1) / n;
+ const jFrac = (j + 1) / m;
+ if (i < n && (j >= m || iFrac <= jFrac + 1e-9)) {
+ const a2 = lower[(i + 1) % n];
+ positions.push(a.x, a.y, a.z, b.x, b.y, b.z, a2.x, a2.y, a2.z);
+ i++;
+ } else {
+ const b2 = upper[(j + 1) % m];
+ positions.push(a.x, a.y, a.z, b2.x, b2.y, b2.z, b.x, b.y, b.z);
+ j++;
+ }
+ }
+}
+function makeSoulMaterial(core, rim, shell) {
+ const shellAmt = shell == null ? 1 : shell;
+ return new THREE.ShaderMaterial({
+ transparent: true,
+ depthWrite: false,
+ toneMapped: false,
+ side: THREE.FrontSide,
+ blending: THREE.AdditiveBlending,
+ uniforms: {
+ uCore: { value: new THREE.Color(core) },
+ uRim: { value: new THREE.Color(rim) },
+ uBright: { value: 0.7 },
+ uShell: { value: shellAmt },
+ },
+ vertexShader: [
+ "varying vec3 vNormal;",
+ "varying vec3 vView;",
+ "varying vec3 vLocal;",
+ "void main(){",
+ " vLocal = position;",
+ " vec4 world = modelMatrix * vec4(position, 1.0);",
+ " vec4 mv = viewMatrix * world;",
+ " vNormal = normalize(normalMatrix * normal);",
+ " vView = normalize(-mv.xyz);",
+ " gl_Position = projectionMatrix * mv;",
+ "}",
+ ].join("\n"),
+ fragmentShader: [
+ "uniform float uBright;",
+ "uniform float uShell;",
+ "varying vec3 vNormal;",
+ "varying vec3 vView;",
+ "varying vec3 vLocal;",
+ "void main(){",
+ " float ndv = abs(dot(normalize(vNormal), normalize(vView)));",
+ " float fres = pow(1.0 - ndv, 2.6);",
+ " float radial = length(vLocal.xz);",
+ " float core = exp(-radial * 2.15);",
+ " float haze = exp(-radial * 0.85);",
+ " vec3 whiteGold = vec3(1.0, 0.95, 0.82);",
+ " vec3 cool = vec3(0.62, 0.82, 1.0);",
+ " vec3 col = mix(whiteGold, cool, fres * 0.62);",
+ " float outer = step(0.92, uShell);",
+ " float face = outer > 0.5 ? (0.048 + 0.080 * haze) : (0.020 + 0.05 * core);",
+ " float rim = (outer > 0.5 ? 0.62 : 0.08) * fres;",
+ " float alpha = (face + rim) * uBright;",
+ " alpha = min(alpha, outer > 0.5 ? 0.52 : 0.18);",
+ " gl_FragColor = vec4(col * (0.82 + 0.42 * core + 0.20 * fres), alpha);",
+ "}",
+ ].join("\n"),
+ });
+}
+function ringWithVertices(ring, count) {
+ const edges = [];
+ let peri = 0;
+ for (let i = 0; i < ring.length; i++) {
+  const a = ring[i], b = ring[(i + 1) % ring.length];
+  const len = Math.hypot(b.x - a.x, b.z - a.z) || 1e-6;
+  edges.push({ a, b, len });
+  peri += len;
+ }
+ const n = Math.max(count, ring.length * 6);
+ const shares = edges.map((edge) => Math.max(1, Math.round((edge.len / peri) * n)));
+ let total = shares.reduce((sum, value) => sum + value, 0);
+ while (total > n) {
+  let longest = 0;
+  for (let i = 1; i < shares.length; i++) if (shares[i] > shares[longest]) longest = i;
+  if (shares[longest] <= 1) break;
+  shares[longest]--;
+  total--;
+ }
+ while (total < n) {
+  let longest = 0;
+  for (let i = 1; i < edges.length; i++) if (edges[i].len > edges[longest].len) longest = i;
+  shares[longest]++;
+  total++;
+ }
+ const out = [];
+ edges.forEach((edge, i) => {
+  for (let s = 0; s < shares[i]; s++) {
+   const t = s / shares[i];
+   out.push(new THREE.Vector3(
+    lerp(edge.a.x, edge.b.x, t),
+    lerp(edge.a.y, edge.b.y, t),
+    lerp(edge.a.z, edge.b.z, t)
+   ));
+  }
+ });
+ return out;
+}
+function lerpEqualRings(lower, upper, t) {
+ return lower.map((p, i) => new THREE.Vector3(
+  lerp(p.x, upper[i].x, t),
+  lerp(p.y, upper[i].y, t),
+  lerp(p.z, upper[i].z, t)
+ ));
+}
+function soulGeometry(rings, top, base) {
+ const positions = [];
+ const indices = [];
+ const rows = [[top]].concat(rings).concat([[base]]);
+ const offsets = [];
+ rows.forEach((row) => {
+  offsets.push(positions.length / 3);
+  row.forEach((p) => positions.push(p.x, p.y, p.z));
+ });
+ for (let r = 0; r < rows.length - 1; r++) {
+  const a = rows[r], b = rows[r + 1];
+  const ia = offsets[r], ib = offsets[r + 1];
+  if (a.length === 1) {
+   for (let i = 0; i < b.length; i++) indices.push(ia, ib + i, ib + ((i + 1) % b.length));
+  } else if (b.length === 1) {
+   for (let i = 0; i < a.length; i++) indices.push(ib, ia + ((i + 1) % a.length), ia + i);
+  } else if (a.length === b.length) {
+   for (let i = 0; i < a.length; i++) {
+    const i2 = (i + 1) % a.length;
+    indices.push(ia + i, ib + i, ia + i2);
+    indices.push(ia + i2, ib + i, ib + i2);
+   }
+  } else {
+   let i = 0, j = 0;
+   while (i < a.length || j < b.length) {
+    const iFrac = (i + 1) / a.length;
+    const jFrac = (j + 1) / b.length;
+    if (i < a.length && (j >= b.length || iFrac <= jFrac + 1e-9)) {
+     indices.push(ia + (i % a.length), ib + (j % b.length), ia + ((i + 1) % a.length));
+     i++;
+    } else {
+     indices.push(ia + (i % a.length), ib + ((j + 1) % b.length), ib + (j % b.length));
+     j++;
+    }
+   }
+  }
+ }
+ const geo = new THREE.BufferGeometry();
+ geo.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
+ geo.setIndex(indices);
+ geo.computeVertexNormals();
+ const pos = geo.getAttribute("position");
+ const nrm = geo.getAttribute("normal");
+ for (let i = 0; i < pos.count; i++) {
+  const x = pos.getX(i), z = pos.getZ(i);
+  const len = Math.hypot(x, z);
+  if (len < 1e-4) continue;
+  const nx = x / len, nz = z / len;
+  const mx = nrm.getX(i) * 0.12 + nx * 0.88;
+  const my = nrm.getY(i) * 0.18 + 0.08;
+  const mz = nrm.getZ(i) * 0.12 + nz * 0.88;
+  const nlen = Math.hypot(mx, my, mz) || 1;
+  nrm.setXYZ(i, mx / nlen, my / nlen, mz / nlen);
+ }
+ nrm.needsUpdate = true;
+ return geo;
+}
+function sampleRingAtAngle(ring, ang) {
+ const dx = Math.cos(ang), dz = Math.sin(ang);
+ let bestT = Infinity;
+ let hit = ring[0];
+ for (let i = 0; i < ring.length; i++) {
+  const a = ring[i], b = ring[(i + 1) % ring.length];
+  const ex = b.x - a.x, ez = b.z - a.z;
+  const den = dx * ez - dz * ex;
+  if (Math.abs(den) < 1e-8) continue;
+  const t = (a.x * ez - a.z * ex) / den;
+  const u = (a.x * dz - a.z * dx) / den;
+  if (t > 1e-6 && u >= -1e-4 && u <= 1 + 1e-4 && t < bestT) {
+   bestT = t;
+   const uu = Math.max(0, Math.min(1, u));
+   hit = new THREE.Vector3(a.x + ex * uu, a.y + (b.y - a.y) * uu, a.z + ez * uu);
+  }
+ }
+ return hit;
+}
+function lerpRings(lower, upper, t) {
+ const count = 120;
+ const out = [];
+ for (let i = 0; i < count; i++) {
+  const ang = (i / count) * Math.PI * 2 - Math.PI / 2;
+  const a = sampleRingAtAngle(lower, ang);
+  const b = sampleRingAtAngle(upper, ang);
+  out.push(new THREE.Vector3(lerp(a.x, b.x, t), lerp(a.y, b.y, t), lerp(a.z, b.z, t)));
+ }
+ return out;
+}
+function scaleRing(ring, factor) {
+ return ring.map((p) => new THREE.Vector3(p.x * factor, p.y, p.z * factor));
+}
+function buildSoulBody(scores, core, rim) {
+ const levels = [
+ { id: "three", names: POINT_NAMES.three, count: 3 },
+ { id: "five", names: POINT_NAMES.five, count: 5 },
+ { id: "eight", names: POINT_NAMES.eight, count: 8 },
+ { id: "thirteen", names: POINT_NAMES.thirteen, count: 13 },
+ ];
+ const rings = levels.map((level) => level.names.map((name, i) => soulVertex(level.id, i, level.count, scores[level.id][name])));
+ const top = new THREE.Vector3(0, layerYOf("child") - 0.16, 0);
+ const base = new THREE.Vector3(0, baseY(), 0);
+ const dense = rings.map((ring) => ringWithVertices(ring, 96));
+ const smoothRings = [dense[0]];
+ for (let r = 0; r < dense.length - 1; r++) {
+  smoothRings.push(lerpEqualRings(dense[r], dense[r + 1], 0.25));
+  smoothRings.push(lerpEqualRings(dense[r], dense[r + 1], 0.50));
+  smoothRings.push(lerpEqualRings(dense[r], dense[r + 1], 0.75));
+  smoothRings.push(dense[r + 1]);
+ }
+ const skirt = dense[dense.length - 1];
+ [0.22, 0.42, 0.60, 0.76, 0.88, 0.96].forEach((t) => {
+  smoothRings.push(skirt.map((p) => new THREE.Vector3(p.x * (1 - t), lerp(p.y, base.y, t), p.z * (1 - t))));
+ });
+ const mesh = new THREE.Mesh(soulGeometry(smoothRings, top, base), makeSoulMaterial(core, rim, 1));
+ mesh.renderOrder = 2;
+ mesh.userData.keepScale = true;
+ mesh.userData.soulBody = true;
+ soulG.add(mesh);
+ rings.forEach((ring) => {
+  soulG.add(makeLine(ring.concat([ring[0]]), 0xfff8e0, 0.96));
+ });
+
+ let scoreSum = 0, scoreCount = 0;
+ const vertexDump = [];
+ levels.forEach((level, li) => {
+ level.names.forEach((name, i) => {
+ const score = scores[level.id][name];
+ scoreSum += Math.max(0, Math.min(10, Number(score) || 0));
+ scoreCount++;
+ const v = rings[li][i];
+ const corner = stackPoint(level.count, i, layerROf(level.id), layerYOf(level.id));
+ vertexDump.push({ level: level.id, name, score, x: v.x, y: v.y, z: v.z, r: Math.hypot(v.x, v.z), cornerR: layerROf(level.id) });
+ const dot = new THREE.Mesh(
+ new THREE.SphereGeometry(0.038, 10, 10),
+ new THREE.MeshBasicMaterial({ color: 0xfff4d2, transparent: true, opacity: 0.78, depthWrite: false, toneMapped: false })
+ );
+ dot.position.copy(v);
+ soulG.add(dot);
+ soulG.add(makeLine([v, corner], 0xd7c48a, 0.28));
+ });
+ });
+ const mean = scoreCount ? scoreSum / scoreCount : 0;
+ const glowCanvas = document.createElement("canvas");
+ glowCanvas.width = 128; glowCanvas.height = 128;
+ const glowCtx = glowCanvas.getContext("2d");
+ const glowGrad = glowCtx.createRadialGradient(64, 64, 2, 64, 64, 62);
+ glowGrad.addColorStop(0, "rgba(255, 250, 236, 0.92)");
+ glowGrad.addColorStop(0.26, "rgba(255, 232, 186, 0.34)");
+ glowGrad.addColorStop(0.62, "rgba(255, 220, 164, 0.08)");
+ glowGrad.addColorStop(1, "rgba(255, 214, 160, 0)");
+ glowCtx.fillStyle = glowGrad;
+ glowCtx.fillRect(0, 0, 128, 128);
+ const glowTex = new THREE.CanvasTexture(glowCanvas);
+ const glowMat = new THREE.SpriteMaterial({ map: glowTex, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0.28 + mean * 0.028, toneMapped: false });
+ const glowYs = [0.08, 0.18, 0.28, 0.38, 0.48, 0.58, 0.68, 0.78, 0.88, 0.96];
+ glowYs.forEach((t) => {
+  const spr = new THREE.Sprite(glowMat);
+  const y = lerp(baseY() + 0.18, layerYOf("child") - 0.30, t);
+  const ring = rings.reduce((best, row) => Math.abs(row[0].y - y) < Math.abs(best[0].y - y) ? row : best, rings[0]);
+  const radius = ring.reduce((sum, p) => sum + Math.hypot(p.x, p.z), 0) / ring.length;
+  const size = Math.max(0.55, radius * 1.45);
+  spr.scale.set(size * 1.05, size * 1.25, 1);
+  spr.position.set(0, y, 0);
+  spr.userData.keepScale = true;
+  spr.userData.soulBody = true;
+  spr.userData.baseOpacity = glowMat.opacity;
+  soulG.add(spr);
+ });
+ soulG.userData.glowTex = glowTex;
+ const bright = 0.46 + mean * 0.058;
+ soulG.traverse((obj) => {
+  if (obj.material && obj.material.uniforms && obj.material.uniforms.uBright) {
+   obj.material.uniforms.uBright.value = bright;
+   obj.userData.baseBright = bright;
+  }
+ });
+ soulG.userData.vertices = (soulG.userData.vertices || []).concat(vertexDump);
+}
+function writeSoulScoreList(scores) {
+ const list = document.getElementById("soulScoreList");
+ if (!list) return;
+ const rows = [
+ ["3", POINT_NAMES.three, scores.three],
+ ["5", POINT_NAMES.five, scores.five],
+ ["8", POINT_NAMES.eight, scores.eight],
+ ["13", POINT_NAMES.thirteen, scores.thirteen],
+ ];
+ list.innerHTML = rows.map((row) => {
+ const text = row[1].map((name) => name + " EXAMPLE " + Number(row[2][name]).toFixed(1)).join(", ");
+ return "<li>" + row[0] + ": " + text + "</li>";
+ }).join("");
+}
 function addSoulDots(ex, color, labelColor, t, offsetY) {
  const t3 = lerpKey(ex.tier3, t);
  const pn = lerpKey(ex.paine, t);
@@ -674,22 +2363,20 @@ function addSoulDots(ex, color, labelColor, t, offsetY) {
  const rr = scoreToRadius(score, r3max);
  const dir = apex3[i].clone().sub(new THREE.Vector3(0, y3, 0)).normalize();
  const p = new THREE.Vector3(0, y3, 0).add(dir.multiplyScalar(rr));
- soulG.add(makeLine([new THREE.Vector3(0, y3, 0), apex3[i]], 0x4a5568, 0.2));
+ soulG.add(makeLine([new THREE.Vector3(0, y3, 0), apex3[i]], 0x4a5568, 0.1));
  const inten = scoreIntensity(score);
  const m = new THREE.Mesh(
  new THREE.SphereGeometry(scoreDotSize(score), 12, 12),
- new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.35 + inten * 0.65 })
+ new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.12 + inten * 0.16 })
  );
  m.position.copy(p);
  soulG.add(m);
  dots3.push(p.clone());
- const lab = makeSprite(name + " " + score.toFixed(1) + " EX", labelColor, 0.2 + inten * 0.08);
- lab.position.copy(p).add(new THREE.Vector3(0, 0.14, 0));
- soulG.add(lab);
+ /* Soul EXAMPLE scores stay in the honesty notes; scene labels stay on the stack. */
  });
  if (dots3.length >= 2) {
- soulG.add(makeLine(dots3.concat([dots3[0]]), color, 0.7));
- for (const d of dots3) soulG.add(makeLine([d, tip], color, 0.15));
+ soulG.add(makeLine(dots3.concat([dots3[0]]), color, 0.28));
+ for (const d of dots3) soulG.add(makeLine([d, tip], color, 0.08));
  }
 
  const y5 = lerp(tipY(), baseY(), 0.62) + offsetY;
@@ -704,30 +2391,52 @@ function addSoulDots(ex, color, labelColor, t, offsetY) {
  const rr = scoreToRadius(score, r5max);
  const dir = apex.clone().sub(new THREE.Vector3(0, y5, 0)).normalize();
  const p = new THREE.Vector3(0, y5, 0).add(dir.multiplyScalar(rr));
- soulG.add(makeLine([new THREE.Vector3(0, y5, 0), apex], name === "Eve" ? 0x9aa8bf : 0x4a5568, 0.2));
+ soulG.add(makeLine([new THREE.Vector3(0, y5, 0), apex], name === "Eve" ? 0x9aa8bf : 0x4a5568, 0.1));
  const col = name === "Eve" ? 0x9aa8bf : color;
  const inten5 = scoreIntensity(score);
  const m = new THREE.Mesh(
  new THREE.SphereGeometry(scoreDotSize(score), 12, 12),
- new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.35 + inten5 * 0.65 })
+ new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.12 + inten5 * 0.16 })
  );
  m.position.copy(p);
  soulG.add(m);
  dots5.push(p.clone());
  }
- if (dots5.length >= 2) soulG.add(makeLine(dots5.concat([dots5[0]]), color, 0.55));
+ if (dots5.length >= 2) soulG.add(makeLine(dots5.concat([dots5[0]]), color, 0.22));
  return { dots3, dots5 };
 }
 
 function updateSoul(t) {
  clearGroup(soulG);
+ soulG.userData.vertices = [];
  if (!soulOn) return;
  if (pairMode) {
- addSoulDots(EXAMPLE_A, COL_A, "#5b9fd4", t, 0.08);
- addSoulDots(EXAMPLE_B, COL_B, "#e8a0c0", t, -0.08);
+ buildSoulBody(exampleScoresAt(EXAMPLE_A, t), 0x9fd0ff, 0x5b9fd4);
+ buildSoulBody(exampleScoresAt(EXAMPLE_B, t), 0xf0c0d8, 0xe8a0c0);
+ writeSoulScoreList(exampleScoresAt(EXAMPLE_A, t));
  } else {
- addSoulDots(EXAMPLE_A, GOLD, "#d4af37", t, 0);
+ const scores = scoresTouched ? currentScores() : exampleScoresAt(EXAMPLE_A, t);
+ if (!scoresTouched) {
+ Object.assign(threeVals, scores.three);
+ Object.assign(fiveVals, scores.five);
  }
+ buildSoulBody(scores, 0xfff6dc, 0xd7ecff);
+ writeSoulScoreList(scores);
+ }
+}
+function breatheSoul(nowMs) {
+ if (!soulOn || reduceMotion) return;
+ const pulse = 0.92 + 0.08 * Math.sin(nowMs * 0.0011);
+ soulG.traverse((obj) => {
+ if (obj.material && obj.material.uniforms && obj.material.uniforms.uBright) {
+ const base = obj.userData.baseBright || obj.material.uniforms.uBright.value;
+ obj.userData.baseBright = base;
+ obj.material.uniforms.uBright.value = base * pulse;
+ }
+ if (obj.isSprite && obj.material && obj.userData.baseOpacity != null) {
+  obj.material.opacity = obj.userData.baseOpacity * pulse;
+ }
+ });
 }
 
 const WAVE_SEGS = 96;
@@ -748,12 +2457,12 @@ function makeWaveLine(color, opacity) {
 function ensureWaves() {
  if (!wavesOn) { clearGroup(waveG); waveMeshes = []; return; }
  if (waveMeshes.length === 0) {
- makeWaveLine(0x5b9fd4, 0.75); // rim-center / User A
- makeWaveLine(0xc9a0e8, 0.7); // octave
- makeWaveLine(0x8ab4d9, 0.55); // cloud shimmer
- makeWaveLine(0xd4af37, 0.35); // soul-harmonic
- makeWaveLine(COL_B, 0.65); // User B (pair)
- makeWaveLine(COL_SUM, 0.85); // sum interference
+ makeWaveLine(0x5b9fd4, 0.22); // rim-center / User A
+ makeWaveLine(0xc9a0e8, 0.18); // octave
+ makeWaveLine(0x8ab4d9, 0.14); // cloud shimmer
+ makeWaveLine(0xd4af37, 0.1); // soul-harmonic
+ makeWaveLine(COL_B, 0.2); // User B (pair)
+ makeWaveLine(COL_SUM, 0.26); // sum interference
  }
 }
 
@@ -787,7 +2496,7 @@ function updateWaves(t, nowMs) {
  positions[i * 3 + 2] = Math.sin(a) * r;
  }
  geo.attributes.position.needsUpdate = true;
- waveMeshes[0].mat.opacity = pairMode ? 0.55 : 0.75;
+ waveMeshes[0].mat.opacity = pairMode ? 0.18 : 0.22;
  }
 
  // Wave 1: octave / 8 pulse
@@ -909,8 +2618,8 @@ function updateCloud(t, nowMs) {
  pos[i * 3 + 2] = Math.sin(a) * r;
  }
  cloudGeo.attributes.position.needsUpdate = true;
- cloudMat.opacity = 0.35 + (coh / 10) * 0.45;
- cloudMat.size = 0.06 + (coh / 10) * 0.06;
+ cloudMat.opacity = 0.08 + (coh / 10) * 0.08;
+ cloudMat.size = 0.045 + (coh / 10) * 0.04;
 }
 
 function updateBeam(t) {
@@ -952,19 +2661,26 @@ function rebuildMissionBubble() {
  if (chip) { chip.textContent = "mission bubble | off"; chip.classList.remove("on"); }
  return;
  }
- // soft sphere just below tip / along Creator axis -- invite-in, not pinnacle claim
+ // soft radial glow just below the tip, invite-in, not a solid disc
  const y = tipY() - 0.95;
- missionMesh = new THREE.Mesh(new THREE.SphereGeometry(0.55, 24, 16), missionBubbleMat);
+ const glowCanvas = document.createElement("canvas");
+ glowCanvas.width = 128; glowCanvas.height = 128;
+ const glowCtx = glowCanvas.getContext("2d");
+ const grad = glowCtx.createRadialGradient(64, 64, 4, 64, 64, 62);
+ grad.addColorStop(0, "rgba(255, 236, 180, 0.55)");
+ grad.addColorStop(0.45, "rgba(255, 220, 140, 0.16)");
+ grad.addColorStop(1, "rgba(255, 220, 140, 0)");
+ glowCtx.fillStyle = grad;
+ glowCtx.fillRect(0, 0, 128, 128);
+ const glowTex = new THREE.CanvasTexture(glowCanvas);
+ const glowMat = new THREE.SpriteMaterial({ map: glowTex, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0.7 });
+ missionMesh = new THREE.Sprite(glowMat);
+ missionMesh.scale.set(1.15, 1.15, 1);
  missionMesh.position.set(0, y, 0);
+ missionMesh.userData.tex = glowTex;
  missionG.add(missionMesh);
- const curve = new THREE.EllipseCurve(0, 0, 0.72, 0.72, 0, Math.PI * 2, false, 0);
- const sp = curve.getPoints(48).map(p => new THREE.Vector3(p.x, y, p.y));
- const geo = new THREE.BufferGeometry().setFromPoints(sp);
- missionRing = new THREE.Line(geo, missionRingMat);
- missionG.add(missionRing);
- missionLabel = makeSprite("Mission | one voice | one calling", "#f0e6a8", 0.42);
- missionLabel.position.set(0, y + 0.75, 0);
- missionG.add(missionLabel);
+ missionRing = null;
+ missionLabel = null;
  const chip = document.getElementById("missionRead");
  if (chip) { chip.textContent = "mission bubble | ambient | under Creator"; chip.classList.add("on"); }
 }
@@ -972,17 +2688,128 @@ function rebuildMissionBubble() {
 function updateMissionBubble(t, nowMs) {
  if (!missionOn || !missionMesh) return;
  const pulse = 0.92 + 0.08 * Math.sin(nowMs * 0.002 + t * Math.PI);
- missionMesh.scale.setScalar(pulse);
- missionBubbleMat.opacity = 0.16 + 0.12 * (0.5 + 0.5 * Math.sin(nowMs * 0.0015));
+ missionMesh.scale.setScalar(1.15 * pulse);
+ if (missionMesh.material) missionMesh.material.opacity = 0.45 + 0.2 * (0.5 + 0.5 * Math.sin(nowMs * 0.0015));
 }
 
 
 function resize() {
- const w = stage.clientWidth || 640;
- const h = Math.max(stage.clientHeight, 280);
+ const w = stageView.clientWidth || stage.clientWidth || 640;
+ const phone = w < 520;
+ const h = phone ? Math.max(348, Math.round(w * 1.02)) : Math.max(640, Math.round(Math.min(700, w * 0.62)));
+ stageView.style.height = h + "px";
+ canvas.style.height = h + "px";
  renderer.setSize(w, h, false);
  camera.aspect = w / h;
  camera.updateProjectionMatrix();
+ fitStackCamera(phone);
+ for (let i = 0; i < 5; i++) {
+  labelStamp = "";
+  layoutSceneLabels(true);
+  fitContentCamera(phone);
+ }
+ labelStamp = "";
+ layoutSceneLabels(true);
+ fitContentCamera(phone);
+ labelStamp = "";
+ layoutSceneLabels(true);
+ fitContentCamera(phone);
+ labelStamp = "";
+ layoutSceneLabels(true);
+ if (phone && sceneLabelsEl) {
+  const canvasBox = canvas.getBoundingClientRect();
+  let minY = Infinity, maxY = -Infinity, minX = Infinity, maxX = -Infinity;
+  sceneLabelsEl.querySelectorAll(".scene-label").forEach((el) => {
+   if (el.style.display === "none") return;
+   const box = el.getBoundingClientRect();
+   minY = Math.min(minY, box.top); maxY = Math.max(maxY, box.bottom);
+   minX = Math.min(minX, box.left); maxX = Math.max(maxX, box.right);
+  });
+  const fillH = (maxY - minY) / canvasBox.height;
+  const fillW = (maxX - minX) / canvasBox.width;
+  if (fillH > 0.4 && fillH < 0.86 && fillW < 0.94) {
+   const next = Math.max(332, Math.round(canvasBox.height * (fillH / 0.90)));
+   if (next < canvasBox.height - 6) {
+    stageView.style.height = next + "px";
+    canvas.style.height = next + "px";
+    renderer.setSize(w, next, false);
+    camera.aspect = w / next;
+    camera.updateProjectionMatrix();
+    fitStackCamera(phone);
+    for (let i = 0; i < 4; i++) {
+     labelStamp = "";
+     layoutSceneLabels(true);
+     fitContentCamera(phone);
+    }
+    labelStamp = "";
+    layoutSceneLabels(true);
+    fitContentCamera(phone);
+    labelStamp = "";
+    layoutSceneLabels(true);
+   }
+  }
+ }
+}
+function fitStackCamera(phone) {
+ const aspect = Math.max(0.2, camera.aspect || 1);
+ const vFov = THREE.MathUtils.degToRad(camera.fov);
+ const hFov = 2 * Math.atan(Math.tan(vFov / 2) * aspect);
+ const radius = baseR() * (phone ? 1.08 : 1.16);
+ const distW = radius / Math.tan(hFov / 2);
+ const distH = (tipY() * 0.52) / Math.tan(vFov / 2);
+ const dist = Math.max(distW, distH, phone ? 5.4 : 6.2);
+ const targetY = tipY() * 0.40;
+ const shiftX = phone ? 1.05 : 0;
+ controls.target.set(shiftX, targetY, 0);
+ const pitch = invertView ? 0.34 : (phone ? 0.40 : 0.34);
+ camera.position.set(shiftX, targetY + dist * pitch, dist);
+ controls.update();
+}
+function fitContentCamera(phone) {
+ root.updateMatrixWorld(true);
+ const rect = { width: canvas.clientWidth || 1, height: canvas.clientHeight || 1 };
+ const samples = [new THREE.Vector3(0, tipY() + 0.35, 0), new THREE.Vector3(0, baseY() - 0.15, 0)];
+ for (let i = 0; i < 21; i++) samples.push(stackPoint(21, i, baseR() * 1.08, baseY()));
+ let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+ samples.forEach((p) => {
+  const world = p.clone();
+  root.localToWorld(world);
+  const s = projectPoint(world, rect);
+  minX = Math.min(minX, s.x); maxX = Math.max(maxX, s.x);
+  minY = Math.min(minY, s.y); maxY = Math.max(maxY, s.y);
+ });
+ let labelMinX = minX, labelMinY = minY, labelMaxX = maxX, labelMaxY = maxY;
+ if (!phone && sceneLabelsEl) {
+  sceneLabelsEl.querySelectorAll(".scene-label").forEach((el) => {
+   if (el.style.display === "none") return;
+   const box = el.getBoundingClientRect();
+   const canvasBox = canvas.getBoundingClientRect();
+   const lx = box.left - canvasBox.left;
+   const ly = box.top - canvasBox.top;
+   const rx = box.right - canvasBox.left;
+   const by = box.bottom - canvasBox.top;
+   if (rx < -8 || by < -8 || lx > canvasBox.width + 8 || ly > canvasBox.height + 8) return;
+   labelMinX = Math.min(labelMinX, lx);
+   labelMinY = Math.min(labelMinY, ly);
+   labelMaxX = Math.max(labelMaxX, rx);
+   labelMaxY = Math.max(labelMaxY, by);
+  });
+ }
+ const labelPadX = phone ? 6 : 8;
+ const labelPadY = phone ? 6 : 8;
+ const usedW = (labelMaxX - labelMinX) + labelPadX * 2;
+ const usedH = (labelMaxY - labelMinY) + labelPadY * 2;
+ const fill = Math.max(usedW / rect.width, usedH / rect.height);
+ const target = phone ? 0.78 : 0.94;
+ if (!isFinite(fill) || fill < 0.2) return;
+ const scale = fill / target;
+ const targetY = controls.target.y;
+ const shiftX = phone ? 1.05 : 0;
+ const offset = camera.position.clone().sub(controls.target).multiplyScalar(scale);
+ controls.target.set(shiftX, targetY, 0);
+ camera.position.copy(controls.target).add(offset);
+ controls.update();
+ camera.updateMatrixWorld(true);
 }
 
 function setHUD() {
@@ -997,6 +2824,11 @@ function setHUD() {
 
 function applyTime(t) {
  timeT = t;
+ if (!scoresTouched) {
+ const live = exampleScoresAt(EXAMPLE_A, t);
+ Object.assign(threeVals, live.three);
+ Object.assign(fiveVals, live.five);
+ }
  updateSoul(t);
  updateBeam(t);
  setHUD();
@@ -1012,6 +2844,10 @@ const pairBtn = document.getElementById("pairBtn");
 const pairBiasEl = document.getElementById("pairBias");
 const missionBtn = document.getElementById("missionBtn");
 const resetCam = document.getElementById("resetCam");
+if (spinBtn && reduceMotion) {
+ spinBtn.setAttribute("aria-pressed", "false");
+ spinBtn.textContent = "Spin | OFF";
+}
 
 scrub.addEventListener("input", () => {
  playing = false;
@@ -1039,6 +2875,7 @@ waveBtn.addEventListener("click", () => {
  wavesOn = !wavesOn;
  waveBtn.setAttribute("aria-pressed", wavesOn ? "true" : "false");
  waveBtn.textContent = wavesOn ? "Waves | ON" : "Waves | OFF";
+ cloudG.visible = wavesOn;
  if (!wavesOn) { clearGroup(waveG); waveMeshes = []; }
  else ensureWaves();
 });
@@ -1046,7 +2883,7 @@ soulBtn.addEventListener("click", () => {
  soulOn = !soulOn;
  soulBtn.setAttribute("aria-pressed", soulOn ? "true" : "false");
  soulBtn.textContent = soulOn ? "Soul | ON" : "Soul | OFF";
- applyTime(timeT);
+ updateSoul(timeT);
 });
 pairBtn.addEventListener("click", () => {
  pairMode = !pairMode;
@@ -1084,14 +2921,7 @@ function applyInvertView() {
  ? "Mode now: <strong>Invert</strong> -- armor of God around hell | 0s far | 10s at the n-gon skin | intensity at the surface."
  : "Mode now: <strong>Soul shield</strong> -- armor of God around us | intensity toward center.";
  }
- if (invertView) {
- camera.position.set(0, 1.6, 2.4);
- controls.target.set(0, 1.8, 0);
- } else {
- camera.position.set(0, 3.2, 9.5);
- controls.target.set(0, 1.4, 0);
- }
- controls.update();
+ resize();
  applyTime(timeT);
 }
 invertBtn.addEventListener("click", () => {
@@ -1100,16 +2930,129 @@ invertBtn.addEventListener("click", () => {
 });
 
 resetCam.addEventListener("click", () => {
- if (invertView) {
- camera.position.set(0, 1.6, 2.4);
- controls.target.set(0, 1.8, 0);
- } else {
- camera.position.set(0, 3.2, 9.5);
- controls.target.set(0, 1.4, 0);
- }
- controls.update();
  autoYaw = 0;
  root.rotation.y = 0;
+ resize();
+});
+
+const LAYER_ORDER = ["god", "child", "two", "three", "five", "eight", "thirteen", "base", "seven", "axis"];
+document.querySelectorAll("#layerList button").forEach((btn) => {
+ btn.addEventListener("click", () => selectLayer(btn.getAttribute("data-layer")));
+});
+function fillScoreGroup(hostId, prefix, names, values, colorClass) {
+ const host = document.getElementById(hostId);
+ if (!host || host.childElementCount) return;
+ names.forEach((name, i) => {
+ const id = prefix + i;
+ const row = document.createElement("div");
+ row.className = "slider-row " + colorClass;
+ row.innerHTML = '<label for="' + id + '">' + name + '</label><span class="ex-val" id="' + id + 'Val">EXAMPLE ' + values[name] + '</span><input type="range" id="' + id + '" min="0" max="10" step="1" value="' + values[name] + '" aria-label="' + name + ' EXAMPLE" />';
+ host.appendChild(row);
+ const input = row.querySelector("input");
+ input.addEventListener("input", () => {
+ values[name] = Number(input.value);
+ scoresTouched = true;
+ syncSliderLabels();
+ updateSoul(timeT);
+ });
+ });
+}
+function syncNamedSliders(prefix, names, values) {
+ names.forEach((name, i) => {
+ const input = document.getElementById(prefix + i);
+ const label = document.getElementById(prefix + i + "Val");
+ if (input) input.value = String(Math.round(values[name]));
+ if (label) label.textContent = "EXAMPLE " + Number(values[name]).toFixed(1);
+ });
+}
+function syncSliderLabels() {
+ for (let i = 0; i < 7; i++) {
+ const el = document.getElementById("apathy" + i + "Val");
+ if (el) el.textContent = "EXAMPLE " + yourApathy[i];
+ }
+ for (let i = 0; i < 8; i++) {
+ const el = document.getElementById("oct" + i + "Val");
+ if (el) el.textContent = "EXAMPLE " + octaveVals[i];
+ }
+ syncNamedSliders("t3_", POINT_NAMES.three, threeVals);
+ syncNamedSliders("t5_", POINT_NAMES.five, fiveVals);
+ syncNamedSliders("t13_", POINT_NAMES.thirteen, thirteenVals);
+}
+for (let i = 0; i < 7; i++) {
+ const input = document.getElementById("apathy" + i);
+ if (!input) continue;
+ input.addEventListener("input", () => {
+ yourApathy[i] = Number(input.value);
+ syncSliderLabels();
+ updateStackDynamics();
+ });
+}
+for (let i = 0; i < 8; i++) {
+ const input = document.getElementById("oct" + i);
+ if (!input) continue;
+ input.addEventListener("input", () => {
+ octaveVals[i] = Number(input.value);
+ scoresTouched = true;
+ syncSliderLabels();
+ updateStackDynamics();
+ });
+}
+const resetExample = document.getElementById("resetExample");
+if (resetExample) {
+ resetExample.addEventListener("click", () => {
+ yourApathy = EX_APATHY.slice();
+ octaveVals = EX_OCTAVE.slice();
+ Object.assign(threeVals, EX_THREE);
+ Object.assign(fiveVals, EX_FIVE);
+ Object.assign(thirteenVals, EX_THIRTEEN);
+ scoresTouched = false;
+ for (let i = 0; i < 7; i++) {
+ const input = document.getElementById("apathy" + i);
+ if (input) input.value = String(yourApathy[i]);
+ }
+ for (let i = 0; i < 8; i++) {
+ const input = document.getElementById("oct" + i);
+ if (input) input.value = String(octaveVals[i]);
+ }
+ syncSliderLabels();
+ updateStackDynamics();
+ });
+}
+fillScoreGroup("threeSliders", "t3_", POINT_NAMES.three, threeVals, "octave");
+fillScoreGroup("fiveSliders", "t5_", POINT_NAMES.five, fiveVals, "octave");
+fillScoreGroup("thirteenSliders", "t13_", POINT_NAMES.thirteen, thirteenVals, "octave");
+if (window.innerWidth >= 640) {
+ document.querySelectorAll(".score-group").forEach((group) => { group.open = true; });
+}
+syncSliderLabels();
+cloudG.visible = false;
+
+const raycaster = new THREE.Raycaster();
+const pointer = new THREE.Vector2();
+let tapStart = null;
+canvas.addEventListener("pointerdown", (ev) => {
+ tapStart = { x: ev.clientX, y: ev.clientY };
+});
+canvas.addEventListener("pointerup", (ev) => {
+ if (!tapStart) return;
+ const dx = ev.clientX - tapStart.x;
+ const dy = ev.clientY - tapStart.y;
+ tapStart = null;
+ if ((dx * dx + dy * dy) > 36) return;
+ const rect = canvas.getBoundingClientRect();
+ pointer.x = ((ev.clientX - rect.left) / rect.width) * 2 - 1;
+ pointer.y = -((ev.clientY - rect.top) / rect.height) * 2 + 1;
+ raycaster.setFromCamera(pointer, camera);
+ const hits = raycaster.intersectObjects(layerPick, false);
+ if (hits.length && hits[0].object.userData.layerId) selectLayer(hits[0].object.userData.layerId);
+});
+canvas.addEventListener("keydown", (ev) => {
+ if (ev.key !== "ArrowDown" && ev.key !== "ArrowUp" && ev.key !== "Enter" && ev.key !== " ") return;
+ ev.preventDefault();
+ const idx = Math.max(0, LAYER_ORDER.indexOf(selectedLayer));
+ if (ev.key === "ArrowDown") selectLayer(LAYER_ORDER[(idx + 1) % LAYER_ORDER.length]);
+ else if (ev.key === "ArrowUp") selectLayer(LAYER_ORDER[(idx - 1 + LAYER_ORDER.length) % LAYER_ORDER.length]);
+ else if (!selectedLayer) selectLayer("god");
 });
 
 window.addEventListener("resize", resize);
@@ -1129,27 +3072,51 @@ let last = performance.now();
 function frame(now) {
  const dt = Math.min(0.05, (now - last) / 1000);
  last = now;
- if (playing) {
+ if (playing && !reduceMotion) {
  timeT += dt * 0.08;
  if (timeT >= 1) timeT = 0;
  scrub.value = String(Math.round(timeT * 1000));
  applyTime(timeT);
  }
- if (spinning) {
+ if (spinning && !reduceMotion) {
  autoYaw += dt * 0.15;
  root.rotation.y = autoYaw;
  }
+ cloudG.visible = wavesOn;
+ if (!reduceMotion) {
+ if (wavesOn) {
  updateCloud(timeT, now);
  updateWaves(timeT, now);
+ }
  updateMissionBubble(timeT, now);
+ breatheSoul(now);
+ }
  controls.update();
  renderer.render(scene, camera);
+ layoutSceneLabels(false);
  requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
+window.__mirrorInspect = () => ({
+ corners: stackG.userData.corners || {},
+ vertices: soulG.userData.vertices || [],
+ invert: invertView,
+ soulOn,
+});
+window.__mirrorClose = () => {
+ const offset = camera.position.clone().sub(controls.target);
+ camera.position.copy(controls.target).add(offset.multiplyScalar(0.58));
+ controls.update();
+};
+window.__mirrorYaw = (yaw) => {
+ autoYaw = yaw;
+ root.rotation.y = yaw;
+};
 
 } catch (err) {
  console.error(err);
+ const fallback = document.getElementById("webglFallback");
+ if (fallback) fallback.classList.add("show");
  const el = document.createElement("div");
  el.id = "bootErr";
  el.setAttribute("role", "alert");
@@ -1158,6 +3125,21 @@ requestAnimationFrame(frame);
  document.body.appendChild(el);
 }
 
+</script>
+<script>
+(function () {
+ try {
+ var probe = document.createElement("canvas");
+ var gl = probe.getContext("webgl") || probe.getContext("experimental-webgl");
+ if (!gl) {
+ var fallback = document.getElementById("webglFallback");
+ if (fallback) fallback.classList.add("show");
+ }
+ } catch (e) {
+ var fallback2 = document.getElementById("webglFallback");
+ if (fallback2) fallback2.classList.add("show");
+ }
+})();
 </script>
 <script src="/js/omni-kingdom-auth.js" defer></script>
 </body></html>
