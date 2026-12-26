@@ -220,6 +220,14 @@
  display: grid;
  gap: 0.65rem;
  }
+ .stage .controls {
+ border: 0;
+ border-top: 1px solid var(--border);
+ border-radius: 0;
+ padding: 0.4rem 0.6rem 0.5rem;
+ gap: 0.38rem;
+ background: rgba(11,18,32,0.98);
+ }
  .row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.55rem; }
  .row label { font-size: 0.78rem; color: var(--muted); min-width: 5.5rem; }
  button.ctrl, a.ctrl {
@@ -417,6 +425,9 @@
  .layer-list button { font-size: 0.92rem; }
  .scene-label, .scene-label.point, .scene-label.apathy, .scene-label.sin { font-size: 12px; }
  .scene-label.layer { font-size: 12.5px; min-height: 26px; padding: 0.16rem 0.28rem; }
+ .stage .controls { padding: 0.35rem 0.5rem 0.45rem; gap: 0.32rem; }
+ .stage .controls .row { gap: 0.38rem; }
+ .stage .controls button.ctrl, .stage .controls select.ctrl { padding: 0.34rem 0.62rem; }
  }
  @media (prefers-reduced-motion: reduce) {
  .layer-list button, button.ctrl, a.ctrl { transition: none; }
@@ -484,12 +495,12 @@
  The 3D pyramid needs WebGL. The layer list, meanings, and EXAMPLE sliders below still describe the Soul Time stack.
  </div>
  </div>
- </div>
 
  <div class="controls" aria-label="Time and geometry controls">
  <div class="row">
  <label for="timeScrub">Time</label>
  <button type="button" class="ctrl" id="playBtn" aria-pressed="false" title="Play / pause time">Play</button>
+ <button type="button" class="ctrl" id="invertBtn" aria-pressed="false" title="View preference: soul shield (armor around us) or invert (armor around hell)">Invert | OFF</button>
  <input type="range" id="timeScrub" min="0" max="1000" value="0" step="1" aria-label="Time scrubber past to now" />
  <span class="readout" id="timeLabel">past to now</span>
  </div>
@@ -507,7 +518,6 @@
  <button type="button" class="ctrl" id="spinBtn" aria-pressed="true">Spin | ON</button>
  <button type="button" class="ctrl" id="waveBtn" aria-pressed="false">Waves | OFF</button>
  <button type="button" class="ctrl" id="soulBtn" aria-pressed="true">Soul | ON</button>
- <button type="button" class="ctrl" id="invertBtn" aria-pressed="false" title="View preference: soul shield (armor around us) or invert (armor around hell)">Invert | OFF</button>
  <button type="button" class="ctrl" id="pairBtn" aria-pressed="false" title="Pairwise interference between two EXAMPLE user lanes">Pair | OFF</button>
  <button type="button" class="ctrl" id="missionBtn" aria-pressed="true" title="Mission bubble -- ambient world-peace invite-in under Creator">Mission | ON</button>
  <button type="button" class="ctrl" id="resetCam">Reset cam</button>
@@ -527,6 +537,7 @@
  <span class="lg-virtue">sum | constructive</span>
  <span class="lg-rim">cancel | destructive</span>
  <span class="lg-mission">mission bubble | one voice | one calling | one mission</span>
+ </div>
  </div>
  </div>
 
@@ -613,8 +624,6 @@
  One view: the armor of God around us (soul shield -- intensity toward the center).
  Invert: the armor of God around hell -- 0s far from the n-gon surfaces, perfect 10s near the surface with intensity rising at the skin; God holding the devil at bay.
  <div class="modes" id="viewPrefModes">Mode now: <strong>Soul shield</strong> -- armor of God around us | intensity toward center.</div>
- <div class="thanks">Thank you @example, @elonmusk, and friends, for enduring all the blessings and demons we all have inside us -- be at peace dear child, we are nearly there.</div>
- </div>
  <div class="thanks">Thank you @example, @elonmusk, and friends, for enduring all the blessings and demons we all have inside us -- be at peace dear child, we are nearly there.</div>
  </div>
 

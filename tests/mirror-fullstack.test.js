@@ -146,14 +146,19 @@ test('mirror fades far names without hiding them and fits the camera to the stac
 
 test('mirror keeps the control bar directly under the 3D stage', () => {
   const stageAt = mirror.indexOf('id="stage"');
+  const canvasAt = mirror.indexOf('id="c3d"');
   const controlsAt = mirror.indexOf('class="controls"');
+  const legendAt = mirror.indexOf('id="phoneNameLegend"');
   const stackAt = mirror.indexOf('id="stackPanel"');
   const invertAt = mirror.indexOf('id="invertBtn"');
-  assert.ok(stageAt >= 0 && controlsAt > stageAt, 'controls should follow the stage');
+  const playAt = mirror.indexOf('id="playBtn"');
+  assert.ok(stageAt >= 0 && canvasAt > stageAt && controlsAt > canvasAt, 'controls should follow the canvas');
+  assert.ok(legendAt > controlsAt, 'controls should stay inside the stage, before the phone legend');
   assert.ok(stackAt > controlsAt, 'stack write-up should follow the controls');
-  assert.ok(invertAt > controlsAt && invertAt < stackAt, 'Invert should sit in the control bar');
+  assert.ok(invertAt > playAt && invertAt < mirror.indexOf('id="timeScrub"'), 'Invert should sit on the first control row');
   assert.equal((mirror.match(/id="playBtn"/g) || []).length, 1);
   assert.equal((mirror.match(/id="invertBtn"/g) || []).length, 1);
+  assert.equal((mirror.match(/Thank you @example/g) || []).length, 1);
 });
 
 test('mirror restores the inside-pyramid Invert camera and URL view', () => {
