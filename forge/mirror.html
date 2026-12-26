@@ -231,9 +231,15 @@
  .stage-body {
  display: grid;
  grid-template-columns: minmax(0, 1fr) minmax(240px, 300px);
+ grid-template-areas:
+  "view panel"
+  "controls panel";
  align-items: stretch;
  }
+ .stage-view { grid-area: view; }
+ .stage .controls { grid-area: controls; }
  .score-panel {
+ grid-area: panel;
  border-left: 1px solid var(--border);
  background: rgba(11,18,32,0.98);
  padding: 0.55rem 0.65rem 0.7rem;
@@ -242,7 +248,17 @@
  align-content: start;
  max-height: 700px;
  overflow: auto;
+ scrollbar-width: thin;
+ scrollbar-color: #3d4d6b #0b1220;
  }
+ .score-panel::-webkit-scrollbar { width: 10px; }
+ .score-panel::-webkit-scrollbar-track { background: #0b1220; }
+ .score-panel::-webkit-scrollbar-thumb {
+ background: #3d4d6b;
+ border-radius: 999px;
+ border: 2px solid #0b1220;
+ }
+ .score-panel::-webkit-scrollbar-thumb:hover { background: #d4af37; }
  .score-panel h2 { margin: 0; font-size: 0.92rem; color: var(--gold); }
  .score-panel .stack-note { font-size: 0.78rem; }
  .score-panel .slider-row label { font-size: 0.8rem; }
@@ -260,7 +276,13 @@
  }
  .score-empty { margin: 0; color: var(--muted); font-size: 0.82rem; line-height: 1.4; }
  @media (max-width: 860px) {
- .stage-body { grid-template-columns: 1fr; }
+ .stage-body {
+  grid-template-columns: 1fr;
+  grid-template-areas:
+   "view"
+   "controls"
+   "panel";
+ }
  .score-panel {
  border-left: 0;
  border-top: 1px solid var(--border);
@@ -526,6 +548,13 @@
  The 3D pyramid needs WebGL. The layer selector, meanings, and EXAMPLE sliders still describe the Soul Time stack.
  </div>
  </div>
+ <div class="controls" aria-label="View controls">
+ <div class="row">
+ <button type="button" class="ctrl" id="invertBtn" aria-pressed="false" title="View preference: soul shield (armor around us) or invert (armor around hell)">Invert | OFF</button>
+ <button type="button" class="ctrl" id="spinBtn" aria-pressed="true">Spin | ON</button>
+ <button type="button" class="ctrl" id="resetCam">Reset cam</button>
+ </div>
+ </div>
  <aside class="score-panel" id="exampleSliders" aria-labelledby="scorePanelHeading">
  <h2 id="scorePanelHeading">EXAMPLE scores</h2>
  <p class="stack-note">EXAMPLE values only, 0 to 10. They stay on this page and shape the soul body while you watch it.</p>
@@ -582,14 +611,6 @@
  <button type="button" class="ctrl" id="resetExample">Reset EXAMPLE values</button>
  <p class="beam-lean" id="beamLean" role="status" aria-live="polite">Beam straight: the base is even.</p>
  </aside>
- </div>
-
- <div class="controls" aria-label="View controls">
- <div class="row">
- <button type="button" class="ctrl" id="invertBtn" aria-pressed="false" title="View preference: soul shield (armor around us) or invert (armor around hell)">Invert | OFF</button>
- <button type="button" class="ctrl" id="spinBtn" aria-pressed="true">Spin | ON</button>
- <button type="button" class="ctrl" id="resetCam">Reset cam</button>
- </div>
  </div>
  </div>
 
@@ -1713,6 +1734,61 @@ function layoutSceneLabels(force) {
     clampBox(greed);
     clampBox(envy);
    }
+  }
+ }
+ for (let pass = 0; pass < 32; pass++) {
+  let moved = false;
+  for (let i = 0; i < boxes.length; i++) {
+   for (let j = i + 1; j < boxes.length; j++) {
+    const a = boxes[i], b = boxes[j];
+    const gapX = Math.max(a.x, b.x) - Math.min(a.x + a.w, b.x + b.w);
+    const gapY = Math.max(a.y, b.y) - Math.min(a.y + a.h, b.y + b.h);
+    if (gapX >= 8 || gapY >= 8) continue;
+    const acx = a.x + a.w / 2, acy = a.y + a.h / 2;
+    const bcx = b.x + b.w / 2, bcy = b.y + b.h / 2;
+    let sx = acx - bcx, sy = acy - bcy;
+    if (Math.abs(sy) < 2) sy = acy <= bcy ? -1 : 1;
+    const sl = Math.hypot(sx, sy) || 1;
+    a.x += (sx / sl) * 4; a.y += (sy / sl) * 4;
+    b.x -= (sx / sl) * 4; b.y -= (sy / sl) * 4;
+    clampBox(a); clampBox(b);
+    moved = true;
+   }
+  }
+  if (!moved) break;
+ }
+ const patience = boxes.find((box) => box.m && box.m.item.text === "Patience");
+ if (patience) {
+  const near = boxes.filter((box) => box !== patience && box.m && (box.m.item.text === "Sloth" || box.m.item.text === "Flourishing" || box.m.item.text === "your"));
+  near.forEach((other) => {
+   const gapX = Math.max(patience.x, other.x) - Math.min(patience.x + patience.w, other.x + other.w);
+   const gapY = Math.max(patience.y, other.y) - Math.min(patience.y + patience.h, other.y + other.h);
+   if (gapX < 10 && gapY < 10) {
+    patience.x -= 10;
+    patience.y += 6;
+    clampBox(patience);
+   }
+  });
+  for (let pass = 0; pass < 12; pass++) {
+   let moved = false;
+   for (let i = 0; i < boxes.length; i++) {
+    for (let j = i + 1; j < boxes.length; j++) {
+     const a = boxes[i], b = boxes[j];
+     const gapX = Math.max(a.x, b.x) - Math.min(a.x + a.w, b.x + b.w);
+     const gapY = Math.max(a.y, b.y) - Math.min(a.y + a.h, b.y + b.h);
+     if (gapX >= 8 || gapY >= 8) continue;
+     const acx = a.x + a.w / 2, acy = a.y + a.h / 2;
+     const bcx = b.x + b.w / 2, bcy = b.y + b.h / 2;
+     let sx = acx - bcx, sy = acy - bcy;
+     if (Math.abs(sy) < 2) sy = acy <= bcy ? -1 : 1;
+     const sl = Math.hypot(sx, sy) || 1;
+     a.x += (sx / sl) * 4; a.y += (sy / sl) * 4;
+     b.x -= (sx / sl) * 4; b.y -= (sy / sl) * 4;
+     clampBox(a); clampBox(b);
+     moved = true;
+    }
+   }
+   if (!moved) break;
   }
  }
  boxes.forEach((box) => {

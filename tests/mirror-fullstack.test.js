@@ -153,9 +153,12 @@ test('mirror keeps score controls beside the pyramid and a compact layer selecto
   const controlsAt = mirror.indexOf('class="controls"');
   const stackAt = mirror.indexOf('id="stackPanel"');
   const invertAt = mirror.indexOf('id="invertBtn"');
-  assert.ok(stageAt >= 0 && canvasAt > stageAt && scoresAt > canvasAt, 'score panel should follow the canvas');
-  assert.ok(controlsAt > scoresAt, 'view controls should follow the score panel');
-  assert.ok(stackAt > controlsAt, 'stack write-up should follow the stage');
+  assert.ok(stageAt >= 0 && canvasAt > stageAt && controlsAt > canvasAt, 'view controls should follow the canvas');
+  assert.ok(scoresAt > controlsAt, 'score panel should follow the view controls');
+  assert.ok(stackAt > scoresAt, 'stack write-up should follow the stage');
+  assert.match(mirror, /"view panel"/);
+  assert.match(mirror, /"controls"/);
+  assert.match(mirror, /scrollbar-color: #3d4d6b #0b1220/);
   assert.ok(invertAt > controlsAt, 'Invert should sit in the view controls');
   assert.match(mirror, /grid-template-columns: minmax\(0, 1fr\) minmax\(240px, 300px\)/);
   assert.match(mirror, /id="layerSelect"/);
