@@ -87,6 +87,8 @@ test('preview stays a hub link and does not add Stripe, payments, or live writes
   assert.match(status, /\/api\/membership-preview\/me/);
   assert.match(status, /\/api\/membership-preview\/me\/usage/);
   assert.match(status, /\/api\/kingdom\/handoff\/member-session/);
+  assert.match(status, /Content-Type': 'text\/plain'/);
+  assert.doesNotMatch(status, /Content-Type': 'application\/json'/);
   assert.doesNotMatch(chrome, /My usage/);
   assert.match(vercel, /onemission-omni-chat\.azurewebsites\.net/);
   assert.match(auth, /Sign in/);

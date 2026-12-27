@@ -264,7 +264,18 @@
     var member = (usageBody && usageBody.member) || (meBody && meBody.member) || null;
     if (!member) return unavailableView('Membership details are unavailable.');
 
-    var sample = !!(options.sample || (member.sample && options.sample));
+    var liveOverlay = !!(
+      member.live_overlay ||
+      (meBody && meBody.member && meBody.member.live_overlay) ||
+      (usageBody && usageBody.member && usageBody.member.live_overlay)
+    );
+    var sampleFlag = !!(
+      options.sample ||
+      member.sample ||
+      (meBody && (meBody.sample || (meBody.member && meBody.member.sample))) ||
+      (usageBody && (usageBody.sample || (usageBody.member && usageBody.member.sample)))
+    );
+    var sample = !liveOverlay && sampleFlag;
     var plan = member.plan || (usageBody && usageBody.plan);
     var status = member.plan_status || (usageBody && usageBody.plan_status);
     var freeEnd = member.free_ends_at || (usageBody && usageBody.free_period_end);
@@ -354,7 +365,7 @@
     '.omni-status-sub{font-size:0.62rem;line-height:1.15;color:#9aadc8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}' +
     '.omni-status-meter{display:block;width:100%;height:0.22rem;margin-top:0.12rem;border-radius:999px;background:rgba(255,255,255,0.08);overflow:hidden;}' +
     '.omni-status-meter > span{display:block;height:100%;background:#3dcf8e;}' +
-    '.omni-status-sample{display:block;width:min(44rem,calc(100% - 1.5rem));margin:0.18rem auto 0;font-size:0.58rem;letter-spacing:0.04em;color:#8ea0b8;text-align:center;}' +
+    '.omni-status-sample{display:block;width:min(44rem,calc(100% - 1.5rem));margin:0.22rem auto 0;font-size:0.72rem;letter-spacing:0.04em;color:#c5d0e2;text-align:center;}' +
     '.omni-status-panel{position:absolute;z-index:60;width:min(22rem,calc(100vw - 1.5rem));padding:0.95rem 1rem 1rem;border:1px solid rgba(100,150,220,0.28);border-radius:1rem;background:#101a2e;box-shadow:0 18px 40px rgba(0,0,0,0.4);}' +
     '.omni-status-desktop .omni-status-panel{top:calc(100% + 0.45rem);}' +
     '.omni-status-panel h2{margin:0 1.6rem 0.45rem 0;font-size:1rem;}' +
@@ -668,7 +679,7 @@
       fetchJson(base + '/api/membership-preview/me/usage', token)
     ]).then(function (pair) {
       if (!pair[0] && !pair[1]) return unavailableView('Membership details are unavailable.');
-      return mapView(pair[0], pair[1], { sample: false });
+      return mapView(pair[0], pair[1], {});
     });
   }
 
@@ -697,7 +708,7 @@
     if (!previewEnabled() || !token) return Promise.resolve(null);
     return fetch(MEMBER_SESSION_URL, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      headers: { 'Content-Type': 'text/plain', 'Accept': 'application/json' },
       credentials: 'omit',
       mode: 'cors',
       cache: 'no-store',

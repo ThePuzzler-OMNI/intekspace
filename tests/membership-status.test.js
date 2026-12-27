@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const source = fs.readFileSync(path.join(root, 'js/omni-membership-status.js'), 'utf8');
 
-function loadStatus(href) {
+function loadStatus(href, fetchImpl) {
   const sandbox = {
     console,
     URL,
@@ -39,7 +39,7 @@ function loadStatus(href) {
       setItem(k, v) { this.store.set(k, String(v)); },
       removeItem(k) { this.store.delete(k); },
     },
-    fetch() {
+    fetch: fetchImpl || function () {
       return Promise.resolve({ ok: false, json: () => Promise.resolve({}) });
     },
   };
@@ -148,4 +148,77 @@ test('allowance details include the thin progress meter and mobile keeps compani
   assert.match(source, /background:#0b1424/);
   assert.match(source, /body\.omni-status-on \.companion-bar\{display:none !important;\}/);
   assert.match(source, />Sample</);
+});
+
+test('member-session exchange uses a CORS-simple text/plain JSON body', async () => {
+  const calls = [];
+  const sandbox = loadStatus('http://127.0.0.1:5500/?OMNI_MEMBERSHIP_PREVIEW=1', (url, opts) => {
+    calls.push({ url, opts });
+    return Promise.resolve({
+      ok: true,
+      json: () => Promise.resolve({ ok: true, session_token: 'preview-session' }),
+    });
+  });
+  const result = await sandbox.omniMembershipStatus.exchangeHandoff('handoff-token');
+  assert.equal(result.ok, true);
+  assert.equal(calls.length, 1);
+  assert.equal(calls[0].url, 'https://onemissionnetworkandinstitute.org/api/kingdom/handoff/member-session');
+  assert.equal(calls[0].opts.method, 'POST');
+  assert.equal(calls[0].opts.headers['Content-Type'], 'text/plain');
+  assert.equal(calls[0].opts.headers.Accept, 'application/json');
+  assert.deepEqual(Object.keys(calls[0].opts.headers).sort(), ['Accept', 'Content-Type']);
+  assert.deepEqual(JSON.parse(calls[0].opts.body), { token: 'handoff-token' });
+  assert.doesNotMatch(source, /member-session[\s\S]{0,240}application\/json/);
+  assert.match(source, /Content-Type': 'text\/plain'/);
+});
+
+test('fictional preview data is labeled sample, and a live overlay member is not', () => {
+  const sandbox = loadStatus('http://127.0.0.1:5500/?OMNI_MEMBERSHIP_PREVIEW=1');
+  const fictional = sandbox.omniMembershipStatus.mapView(
+    {
+      sample: true,
+      member: {
+        sample: true,
+        live_overlay: false,
+        plan: 'free_temp',
+        plan_status: 'free_active',
+        allowance_left_cents: 94,
+        prepaid_credits: 0,
+      },
+    },
+    {
+      sample: true,
+      this_period: { equivalent_cost_usd: '0.06', ai_usage_count: 4, sms_segments: 2 },
+      settings: { free_allowance_cents: 100 },
+    },
+    {}
+  );
+  assert.equal(fictional.sample, true);
+
+  const own = sandbox.omniMembershipStatus.mapView(
+    {
+      sample: true,
+      member: {
+        sample: true,
+        live_overlay: true,
+        plan: 'basic',
+        plan_status: 'existing',
+        prepaid_credits: 12,
+      },
+    },
+    {
+      sample: true,
+      member: {
+        sample: true,
+        live_overlay: true,
+        plan: 'basic',
+        plan_status: 'existing',
+        prepaid_credits: 12,
+      },
+      this_period: { equivalent_cost_usd: '0.10' },
+    },
+    {}
+  );
+  assert.equal(own.sample, false);
+  assert.equal(own.details.existing, true);
 });
