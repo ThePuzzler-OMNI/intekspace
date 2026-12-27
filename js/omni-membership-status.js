@@ -354,12 +354,15 @@
     '.omni-status-sub{font-size:0.62rem;line-height:1.15;color:#9aadc8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}' +
     '.omni-status-meter{display:block;width:100%;height:0.22rem;margin-top:0.12rem;border-radius:999px;background:rgba(255,255,255,0.08);overflow:hidden;}' +
     '.omni-status-meter > span{display:block;height:100%;background:#3dcf8e;}' +
-    '.omni-status-sample{display:block;width:min(44rem,calc(100% - 1.5rem));margin:0.3rem auto 0;font-size:0.68rem;color:#9aadc8;text-align:center;}' +
+    '.omni-status-sample{display:block;width:min(44rem,calc(100% - 1.5rem));margin:0.18rem auto 0;font-size:0.58rem;letter-spacing:0.04em;color:#8ea0b8;text-align:center;}' +
     '.omni-status-panel{position:absolute;z-index:60;width:min(22rem,calc(100vw - 1.5rem));padding:0.95rem 1rem 1rem;border:1px solid rgba(100,150,220,0.28);border-radius:1rem;background:#101a2e;box-shadow:0 18px 40px rgba(0,0,0,0.4);}' +
     '.omni-status-desktop .omni-status-panel{top:calc(100% + 0.45rem);}' +
     '.omni-status-panel h2{margin:0 1.6rem 0.45rem 0;font-size:1rem;}' +
     '.omni-status-panel .big{margin:0;font-size:1.55rem;font-weight:750;color:#3dcf8e;}' +
-    '.omni-status-panel .muted{margin:0.2rem 0 0.7rem;color:#9aadc8;font-size:0.8rem;}' +
+    '.omni-status-panel .muted{margin:0.2rem 0 0.45rem;color:#9aadc8;font-size:0.8rem;}' +
+    '.omni-status-panel .omni-status-meter{height:0.38rem;margin:0 0 0.75rem;}' +
+    '.omni-status-doors{display:none;}' +
+    '.omni-status-sample-badge{display:none;}' +
     '.omni-status-panel dl{margin:0;}' +
     '.omni-status-panel dl div{display:flex;justify-content:space-between;gap:0.75rem;padding:0.38rem 0;border-top:1px solid rgba(255,255,255,0.06);font-size:0.82rem;}' +
     '.omni-status-panel dt{color:#9aadc8;}' +
@@ -369,19 +372,22 @@
     '.omni-status-note{margin:0.7rem 0 0;color:#c5d0e2;font-size:0.78rem;line-height:1.4;}' +
     '@media (min-width:768px){.omni-status-desktop{display:block;position:relative;}}' +
     '@media (max-width:767px){' +
-    '.omni-status-mobile{display:block;position:fixed;left:0.55rem;right:0.55rem;bottom:calc(0.55rem + env(safe-area-inset-bottom,0px));z-index:45;}' +
-    'body.has-companion-bar .omni-status-mobile{bottom:calc(var(--companion-bar-space,7.75rem) + 0.35rem);}' +
-    '.omni-status-mobile .omni-status-pill{width:100%;margin:0;border-radius:1.15rem;}' +
-    '.omni-status-mobile .omni-status-item{flex-direction:column;align-items:center;text-align:center;gap:0.15rem;padding:0.4rem 0.15rem;}' +
+    '.omni-status-mobile{display:block;position:fixed;left:0.55rem;right:0.55rem;bottom:calc(0.4rem + env(safe-area-inset-bottom,0px));z-index:45;}' +
+    'body.omni-status-on .companion-bar{display:none !important;}' +
+    '.omni-status-mobile .omni-status-pill{width:100%;margin:0;border-radius:1.05rem;padding:0.28rem 0.3rem;}' +
+    '.omni-status-mobile .omni-status-item{flex-direction:column;align-items:center;text-align:center;gap:0.12rem;padding:0.32rem 0.1rem;}' +
     '.omni-status-mobile .omni-status-copy{align-items:center;}' +
-    '.omni-status-mobile .omni-status-sample{width:100%;margin:0.25rem 0 0;}' +
-    'body.omni-status-on{padding-bottom:calc(5.6rem + env(safe-area-inset-bottom,0px));}' +
-    'body.omni-status-on.has-companion-bar{padding-bottom:calc(var(--companion-bar-space,7.75rem) + 5.4rem + env(safe-area-inset-bottom,0px));}' +
-    'body.omni-status-on #omni-fb-btn{bottom:calc(7.6rem + env(safe-area-inset-bottom,0px));}' +
-    'body.omni-status-on.has-companion-bar #omni-fb-btn{bottom:calc(var(--companion-bar-space,7.75rem) + 7.4rem);}' +
+    '.omni-status-mobile{position:fixed;}' +
+    '.omni-status-mobile .omni-status-sample{display:none;}' +
+    '.omni-status-sample-badge{display:block;position:absolute;top:-0.15rem;right:0.55rem;font-size:0.55rem;letter-spacing:0.04em;color:#8ea0b8;}' +
+    '.omni-status-doors{display:flex;justify-content:center;gap:0.4rem;margin-top:0.32rem;}' +
+    '.omni-status-doors a{display:inline-flex;align-items:center;justify-content:center;min-height:32px;padding:0.2rem 0.7rem;border-radius:999px;border:1px solid rgba(212,176,86,0.4);background:rgba(10,18,34,0.92);color:#eaf0fa;text-decoration:none;font-size:0.72rem;font-weight:650;}' +
+    'body.omni-status-on{padding-bottom:calc(5.4rem + env(safe-area-inset-bottom,0px));}' +
+    'body.omni-status-on.has-companion-bar{padding-bottom:calc(8.2rem + env(safe-area-inset-bottom,0px));}' +
+    'body.omni-status-on #omni-fb-btn{bottom:calc(6.1rem + env(safe-area-inset-bottom,0px));}' +
+    'body.omni-status-on.has-companion-bar #omni-fb-btn{bottom:calc(8.5rem + env(safe-area-inset-bottom,0px));}' +
     'body.omni-status-open #omni-fb-btn{visibility:hidden;}' +
-    '@media (max-width:380px){body.omni-status-on.has-companion-bar #omni-fb-btn{bottom:calc(var(--companion-bar-space,7.75rem) + 9.2rem);}}' +
-    '.omni-status-panel.sheet{left:0.55rem;right:0.55rem;width:auto;bottom:calc(100% + 0.45rem);}' +
+    '.omni-status-panel.sheet{left:0.55rem;right:0.55rem;width:auto;bottom:calc(100% + 0.4rem);}' +
     '}';
 
   function ensureCss() {
@@ -425,6 +431,28 @@
       .replace(/"/g, '&quot;');
   }
 
+  function sampleNote(view) {
+    if (view.sample) return '<p class="omni-status-sample">Sample</p>';
+    if (view.kind === 'unavailable') return '<p class="omni-status-sample">' + escapeHtml(view.reason) + '</p>';
+    return '';
+  }
+
+  function companionDoorsHtml() {
+    var bar = document.querySelector('.companion-bar');
+    if (!bar) return '';
+    var get = bar.querySelector('.companion-cta-bar, a.companion-cta');
+    var mirror = bar.querySelector('.companion-mirror-bar, a.companion-mirror');
+    if (!get && !mirror) return '';
+    var html = '<div class="omni-status-doors" aria-label="Get OMNI">';
+    if (get) {
+      html += '<a href="' + escapeHtml(get.getAttribute('href') || '#') + '" rel="noopener noreferrer">Get OMNI</a>';
+    }
+    if (mirror) {
+      html += '<a href="' + escapeHtml(mirror.getAttribute('href') || '/forge/mirror?door=intek') + '" target="_blank" rel="noopener noreferrer">Mirror</a>';
+    }
+    return html + '</div>';
+  }
+
   function barHtml(view) {
     return (
       '<div class="omni-status-pill" role="toolbar" aria-label="Membership status">' +
@@ -433,8 +461,15 @@
       itemButton('credits', view.credits) +
       itemButton('usage', view.usage) +
       '</div>' +
-      (view.sample ? '<p class="omni-status-sample">Sample data for local review. Not a real member account.</p>' : '') +
-      (view.kind === 'unavailable' ? '<p class="omni-status-sample">' + escapeHtml(view.reason) + '</p>' : '')
+      sampleNote(view)
+    );
+  }
+
+  function mobileHtml(view) {
+    return (
+      (view.sample ? '<span class="omni-status-sample-badge">Sample</span>' : '') +
+      barHtml(view).replace(/<p class="omni-status-sample">Sample<\/p>/, '') +
+      companionDoorsHtml()
     );
   }
 
@@ -489,9 +524,12 @@
       '<h2>' + escapeHtml(title) + '</h2>' +
       '<p class="big">' + escapeHtml(big) + '</p>' +
       '<p class="muted">' + escapeHtml(muted) + '</p>' +
+      (kind === 'allowance' && view.allowance && view.allowance.meter != null
+        ? '<span class="omni-status-meter" aria-hidden="true"><span style="width:' + view.allowance.meter + '%"></span></span>'
+        : '') +
       (rows ? '<dl>' + rows + '</dl>' : '') +
       (d.chargeNote ? '<p class="omni-status-note">' + escapeHtml(d.chargeNote) + '</p>' : '') +
-      (view.sample ? '<p class="omni-status-note">Sample data for local review.</p>' : '') +
+      (view.sample ? '<p class="omni-status-note">Sample</p>' : '') +
       refresh +
       '<a class="omni-status-history" href="' + USAGE_URL + '">View usage history</a>' +
       '</div>'
@@ -584,7 +622,7 @@
     ensureCss();
     var mounts = ensureMounts();
     mounts.desktop.innerHTML = barHtml(view);
-    mounts.mobile.innerHTML = barHtml(view);
+    mounts.mobile.innerHTML = mobileHtml(view);
     document.body.classList.add('omni-status-on');
     if (!mounts.desktop.getAttribute('data-bound')) {
       bind(mounts.desktop);
