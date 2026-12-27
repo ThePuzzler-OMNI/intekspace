@@ -95,7 +95,7 @@ To review the bar with labeled sample data:
 3. Sign in with the existing One Mission handoff, or seed a display-only `omni_kingdom_session` in localStorage.
 4. Desktop shows a slim bar under the existing nav. Phone shows a compact bar at the bottom. Tap an icon for details, including **View usage history**.
 
-Without `OMNI_MEMBERSHIP_SAMPLE=1`, a signed-in review session asks the hub for a member preview session and then reads `/api/membership-preview/me` and `/me/usage`. If that data is unavailable, the bar shows Unavailable rather than invented zeros. Turn the preview off with `?OMNI_MEMBERSHIP_PREVIEW=0`. The Soul Time Mirror keeps its own controls and does not show the status bar.
+Without `OMNI_MEMBERSHIP_SAMPLE=1`, a signed-in review session asks the hub for a member preview session and then reads `/api/membership-preview/me` and `/me/usage`. The preview session expiry from the hub is stored and cleared when it passes. A 401 or expiry shows Unavailable, not sample numbers. Sign out clears the local session immediately and revokes the preview token. Dates are shown in Eastern Time. If that data is unavailable, the bar shows Unavailable rather than invented zeros. Turn the preview off with `?OMNI_MEMBERSHIP_PREVIEW=0`. The Soul Time Mirror keeps its own controls and does not show the status bar. Local review stays on localhost; production configuration does not add a localhost allowance.
 
 ## Deploy
 

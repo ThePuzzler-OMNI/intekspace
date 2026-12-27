@@ -527,6 +527,37 @@ test('signed-in session shows the first name and Sign out', () => {
   assert.equal(sandbox.omniKingdomAuth.readSession(), null);
 });
 
+test('sign-out revokes a preview session without blocking the existing sign-out', () => {
+  const { document: doc, storage, session, fetchCalls } = load({
+    href: 'http://127.0.0.1:5500/education?OMNI_MEMBERSHIP_PREVIEW=1',
+    storage: [[
+      'omni_kingdom_session',
+      JSON.stringify({ name: 'Tim Harpster', prov: 'google', exp_local: Date.now() + 60_000 }),
+    ]],
+    sessionStorage: [[
+      'omni_membership_preview_session',
+      JSON.stringify({ token: 'preview_member_test', expires_at: '2026-12-30T16:00:00Z', exp: Date.now() + 60_000 }),
+    ]],
+    build: signedInHeader,
+    fetch() {
+      return new Promise(() => {});
+    },
+  });
+  const links = authNav(doc).querySelectorAll('a');
+  assert.equal(
+    links[1].getAttribute('href'),
+    HUB + '/api/kingdom/handoff/signout?return=' + encodeURIComponent('http://127.0.0.1:5500/education?OMNI_MEMBERSHIP_PREVIEW=1')
+  );
+  links[1].click();
+  assert.equal(storage.getItem('omni_kingdom_session'), null);
+  assert.equal(session.getItem('omni_membership_preview_session'), null);
+  assert.equal(fetchCalls.length, 1);
+  assert.equal(fetchCalls[0].url, 'https://onemission-omni-chat.azurewebsites.net/api/membership-preview/session/revoke');
+  assert.equal(fetchCalls[0].opts.method, 'POST');
+  assert.equal(fetchCalls[0].opts.headers.Authorization, 'Bearer preview_member_test');
+  assert.equal(fetchCalls[0].opts.keepalive, true);
+});
+
 test('expired, corrupt, and email-shaped sessions stay signed out', () => {
   const expired = load({
     storage: [[

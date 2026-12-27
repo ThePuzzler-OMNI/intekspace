@@ -96,13 +96,28 @@
     return null;
   }
 
+  function previewExpiryMs(expiresAt, ttlSec) {
+    if (expiresAt) {
+      var parsed = Date.parse(expiresAt);
+      if (isFinite(parsed)) return parsed;
+    }
+    var ttl = Number(ttlSec);
+    if (isFinite(ttl) && ttl > 0) return Date.now() + ttl * 1000;
+    return Date.now() + 72 * 60 * 60 * 1000;
+  }
+
   function readPreviewSession() {
     try {
       var raw = sessionStorage.getItem(SESSION_KEY);
       if (!raw) return '';
       var parsed = JSON.parse(raw);
       if (!parsed || typeof parsed.token !== 'string' || !parsed.token) return '';
-      if (parsed.exp && Number(parsed.exp) <= Date.now()) {
+      var exp = parsed.exp;
+      if (parsed.expires_at) {
+        var fromIso = Date.parse(parsed.expires_at);
+        if (isFinite(fromIso)) exp = fromIso;
+      }
+      if (!exp || Number(exp) <= Date.now()) {
         clearPreviewSession();
         return '';
       }
@@ -112,12 +127,14 @@
     }
   }
 
-  function writePreviewSession(token) {
+  function writePreviewSession(token, expiresAt, ttlSec) {
     if (!token) return;
+    var exp = previewExpiryMs(expiresAt, ttlSec);
     try {
       sessionStorage.setItem(SESSION_KEY, JSON.stringify({
         token: String(token),
-        exp: Date.now() + 15 * 60 * 1000
+        expires_at: expiresAt || new Date(exp).toISOString(),
+        exp: exp
       }));
     } catch (e) {}
   }
@@ -152,15 +169,31 @@
     var d = new Date(iso);
     if (isNaN(d.getTime())) return '';
     try {
-      return d.toLocaleString(undefined, {
+      return d.toLocaleString('en-US', {
         month: 'short',
         day: 'numeric',
         hour: 'numeric',
         minute: '2-digit',
+        timeZone: 'America/New_York',
         timeZoneName: 'short'
       });
     } catch (e) {
       return d.toISOString();
+    }
+  }
+
+  function formatDay(iso) {
+    if (!iso) return '';
+    var d = new Date(iso);
+    if (isNaN(d.getTime())) return '';
+    try {
+      return d.toLocaleString('en-US', {
+        month: 'short',
+        day: 'numeric',
+        timeZone: 'America/New_York'
+      });
+    } catch (e) {
+      return '';
     }
   }
 
@@ -285,8 +318,11 @@
     var allowanceUsd = member.allowance_left_usd || moneyFromCents(allowanceCents);
     var credits = member.prepaid_credits;
     if (credits == null && usageBody) credits = usageBody.prepaid_credits;
+    var creditLabel = member.prepaid_balance_label || (usageBody && usageBody.prepaid_balance_label) || '';
+    var creditUsd = member.prepaid_balance_usd || (usageBody && usageBody.prepaid_balance_usd) || '';
     var period = (usageBody && usageBody.this_period) || {};
     var usedUsd = period.equivalent_cost_usd || moneyFromCents(period.equivalent_cost_cents);
+    var lastSeven = !!(liveOverlay || period.period_days === 7);
     var settings = (usageBody && usageBody.settings) || {};
     var grantUsd = moneyFromCents(settings.free_allowance_cents);
     var tempFree = isTempFree(member);
@@ -298,8 +334,8 @@
     var membershipSub = 'Membership';
     if (tempFree && status === 'free_active' && leftDays != null) membershipSub = leftDays + ' days left';
     else if (tempFree && status === 'free_ended') membershipSub = 'Period ended';
-    else if (trial && renewal) membershipSub = 'Trial ends ' + formatWhen(renewal);
-    else if (renewal) membershipSub = 'Renews ' + formatWhen(renewal);
+    else if (trial && renewal) membershipSub = 'Trial ends ' + formatDay(renewal);
+    else if (renewal) membershipSub = 'Renews ' + formatDay(renewal);
     else if (existing) membershipSub = 'Current plan';
 
     var allowanceValue = '—';
@@ -330,7 +366,7 @@
       membership: { value: label, sub: membershipSub, title: 'Membership' },
       allowance: { value: allowanceValue, sub: allowanceSub, title: 'Free allowance', meter: meter, grantUsd: grantUsd },
       credits: { value: creditsValue, sub: 'Credits', title: 'Credits' },
-      usage: { value: usageValue, sub: 'Used this period', title: 'Usage' },
+      usage: { value: usageValue, sub: lastSeven ? 'Last 7 days' : 'Used this period', title: 'Usage' },
       details: {
         plan: label,
         status: status,
@@ -339,9 +375,15 @@
         allowanceUsd: allowanceUsd,
         grantUsd: grantUsd,
         credits: credits,
+        creditUsd: creditUsd,
+        creditLabel: creditLabel || (credits == null || credits === ''
+          ? ''
+          : 'Estimated credit value, which may include free credits.'),
         usedUsd: usedUsd,
         ai: period.ai_usage_count,
         sms: period.sms_segments,
+        periodLabel: lastSeven ? 'Last 7 days' : 'This period',
+        lastSeven: lastSeven,
         chargeNote: chargeNote,
         existing: existing,
         tempFree: tempFree,
@@ -504,13 +546,15 @@
     } else if (kind === 'credits') {
       title = 'Credits';
       big = view.credits.value === '—' ? 'Unavailable' : view.credits.value;
-      muted = 'Your remaining credit balance';
+      muted = d.creditLabel || 'Estimated credit value, which may include free credits.';
       rows = row('Credits left', view.credits.value);
+      if (d.creditUsd) rows += row('Estimated value', '$' + d.creditUsd);
     } else if (kind === 'usage') {
       title = 'Usage';
       big = view.usage.value === '—' ? 'Unavailable' : view.usage.value;
-      muted = 'Estimated cost for this period';
+      muted = d.lastSeven ? 'Estimated cost for the last 7 days' : 'Estimated cost for this period';
       rows =
+        row('Period', d.periodLabel || 'This period') +
         row('AI usage', d.ai == null ? 'Unavailable' : d.ai + ' uses') +
         row('Text messages', d.sms == null ? 'Unavailable' : d.sms + ' segments') +
         row('Estimated total', view.usage.value);
@@ -664,10 +708,13 @@
       cache: 'no-store'
     }).then(function (res) {
       return res.json().then(function (body) {
-        if (!res.ok) return null;
-        return body;
-      }, function () { return null; });
-    }, function () { return null; });
+        return { status: res.status, ok: !!res.ok, body: res.ok ? body : null };
+      }, function () {
+        return { status: res.status, ok: false, body: null };
+      });
+    }, function () {
+      return { status: 0, ok: false, body: null };
+    });
   }
 
   function loadLive() {
@@ -678,8 +725,12 @@
       fetchJson(base + '/api/membership-preview/me', token),
       fetchJson(base + '/api/membership-preview/me/usage', token)
     ]).then(function (pair) {
-      if (!pair[0] && !pair[1]) return unavailableView('Membership details are unavailable.');
-      return mapView(pair[0], pair[1], {});
+      if (pair[0].status === 401 || pair[1].status === 401) {
+        clearPreviewSession();
+        return unavailableView('Refresh sign-in to load your membership details.');
+      }
+      if (!pair[0].body && !pair[1].body) return unavailableView('Membership details are unavailable.');
+      return mapView(pair[0].body, pair[1].body, {});
     });
   }
 
@@ -716,7 +767,7 @@
     }).then(function (res) {
       return res.json().then(function (body) {
         if (!res.ok || !body || body.ok !== true || !body.session_token) return null;
-        writePreviewSession(body.session_token);
+        writePreviewSession(body.session_token, body.expires_at, body.ttl_sec);
         return { ok: true };
       }, function () { return null; });
     }, function () { return null; });
@@ -740,7 +791,10 @@
     mapView: mapView,
     samplePayload: samplePayload,
     previewEnabled: previewEnabled,
-    sampleEnabled: sampleEnabled
+    sampleEnabled: sampleEnabled,
+    readPreviewSession: readPreviewSession,
+    writePreviewSession: writePreviewSession,
+    loadLive: loadLive
   };
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', refresh);

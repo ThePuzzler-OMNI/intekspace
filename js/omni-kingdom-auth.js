@@ -192,13 +192,54 @@
     try { localStorage.setItem(SESSION_KEY, JSON.stringify(session)); } catch (e) {}
   }
 
+  function readPreviewToken() {
+    try {
+      var raw = sessionStorage.getItem(PREVIEW_SESSION_KEY);
+      if (!raw) return '';
+      var parsed = JSON.parse(raw);
+      return parsed && typeof parsed.token === 'string' ? parsed.token : '';
+    } catch (e) {
+      return '';
+    }
+  }
+
+  function isPreviewMemberToken(token) {
+    return typeof token === 'string' && token.indexOf('preview_') === 0 && token.indexOf('preview_steward_') !== 0;
+  }
+
+  function revokePreviewSession(token) {
+    if (!isPreviewMemberToken(token) || typeof fetch !== 'function') return;
+    var ctrl = typeof AbortController === 'function' ? new AbortController() : null;
+    var timer = setTimeout(function () {
+      if (ctrl) ctrl.abort();
+    }, 1200);
+    try {
+      fetch('https://onemission-omni-chat.azurewebsites.net/api/membership-preview/session/revoke', {
+        method: 'POST',
+        headers: {
+          Authorization: 'Bearer ' + token,
+          Accept: 'application/json'
+        },
+        credentials: 'omit',
+        mode: 'cors',
+        cache: 'no-store',
+        keepalive: true,
+        signal: ctrl ? ctrl.signal : undefined
+      }).then(function () { clearTimeout(timer); }, function () { clearTimeout(timer); });
+    } catch (e) {
+      clearTimeout(timer);
+    }
+  }
+
   function clearPreviewSession() {
+    var token = readPreviewToken();
     try { sessionStorage.removeItem(PREVIEW_SESSION_KEY); } catch (e) {}
     try {
       if (window.omniMembershipStatus && typeof window.omniMembershipStatus.clearPreviewSession === 'function') {
         window.omniMembershipStatus.clearPreviewSession();
       }
     } catch (e2) {}
+    revokePreviewSession(token);
   }
 
   function clearSession() {

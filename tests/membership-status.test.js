@@ -22,6 +22,7 @@ function loadStatus(href, fetchImpl) {
     isFinite,
     isNaN,
     setTimeout,
+    clearTimeout,
     document: {
       readyState: 'complete',
       head: { appendChild() {} },
@@ -75,6 +76,7 @@ test('status mapper uses API values and does not invent zeros', () => {
   assert.equal(mapped.usage.value, '$0.06');
   assert.equal(mapped.sample, true);
   assert.match(mapped.details.chargeNote, /No automatic charge/);
+  assert.match(mapped.details.freeEnd, /E[SD]T/);
 });
 
 test('missing API fields stay unavailable instead of becoming zero', () => {
@@ -104,6 +106,8 @@ test('stripe trial is not described as having no automatic charge', () => {
     {}
   );
   assert.equal(mapped.membership.value, 'Trial');
+  assert.match(mapped.membership.sub, /Trial ends Jan 15/);
+  assert.match(mapped.details.renewal, /E[SD]T/);
   assert.match(mapped.details.chargeNote, /Stripe trial charges/);
   assert.doesNotMatch(mapped.details.chargeNote, /No automatic charge/);
 });
@@ -156,11 +160,19 @@ test('member-session exchange uses a CORS-simple text/plain JSON body', async ()
     calls.push({ url, opts });
     return Promise.resolve({
       ok: true,
-      json: () => Promise.resolve({ ok: true, session_token: 'preview-session' }),
+      json: () => Promise.resolve({
+        ok: true,
+        session_token: 'preview-session',
+        expires_at: '2026-12-30T16:00:00Z',
+        ttl_sec: 259200,
+      }),
     });
   });
   const result = await sandbox.omniMembershipStatus.exchangeHandoff('handoff-token');
   assert.equal(result.ok, true);
+  const saved = JSON.parse(sandbox.sessionStorage.getItem('omni_membership_preview_session'));
+  assert.equal(saved.token, 'preview-session');
+  assert.equal(saved.expires_at, '2026-12-30T16:00:00Z');
   assert.equal(calls.length, 1);
   assert.equal(calls[0].url, 'https://onemissionnetworkandinstitute.org/api/kingdom/handoff/member-session');
   assert.equal(calls[0].opts.method, 'POST');
@@ -221,4 +233,76 @@ test('fictional preview data is labeled sample, and a live overlay member is not
   );
   assert.equal(own.sample, false);
   assert.equal(own.details.existing, true);
+});
+
+test('preview session stores hub expiry and clears when it has passed', () => {
+  const sandbox = loadStatus('http://127.0.0.1:5500/?OMNI_MEMBERSHIP_PREVIEW=1');
+  const expires = new Date(Date.now() + 72 * 60 * 60 * 1000).toISOString();
+  sandbox.omniMembershipStatus.writePreviewSession('preview_live', expires, 259200);
+  const saved = JSON.parse(sandbox.sessionStorage.getItem('omni_membership_preview_session'));
+  assert.equal(saved.token, 'preview_live');
+  assert.equal(saved.expires_at, expires);
+  assert.equal(sandbox.omniMembershipStatus.readPreviewSession(), 'preview_live');
+
+  sandbox.omniMembershipStatus.writePreviewSession('preview_old', new Date(Date.now() - 1000).toISOString(), 1);
+  assert.equal(sandbox.omniMembershipStatus.readPreviewSession(), '');
+  assert.equal(sandbox.sessionStorage.getItem('omni_membership_preview_session'), null);
+});
+
+test('a 401 clears the preview session and does not show sample data', async () => {
+  const sandbox = loadStatus('http://127.0.0.1:5500/?OMNI_MEMBERSHIP_PREVIEW=1', () => {
+    return Promise.resolve({
+      ok: false,
+      status: 401,
+      json: () => Promise.resolve({ ok: false }),
+    });
+  });
+  sandbox.omniMembershipStatus.writePreviewSession(
+    'preview_live',
+    new Date(Date.now() + 60 * 60 * 1000).toISOString(),
+    3600
+  );
+  const view = await sandbox.omniMembershipStatus.loadLive();
+  assert.equal(view.kind, 'unavailable');
+  assert.equal(view.sample, false);
+  assert.equal(view.membership.value, '—');
+  assert.equal(sandbox.omniMembershipStatus.readPreviewSession(), '');
+});
+
+test('live overlay usage is labeled as the last 7 days and credits are an estimated value', () => {
+  const sandbox = loadStatus('http://127.0.0.1:5500/?OMNI_MEMBERSHIP_PREVIEW=1');
+  const mapped = sandbox.omniMembershipStatus.mapView(
+    {
+      sample: true,
+      member: {
+        sample: true,
+        live_overlay: true,
+        plan: 'basic',
+        plan_status: 'existing',
+        prepaid_credits: 12,
+        prepaid_balance_usd: '1.20',
+        prepaid_balance_label: 'Display equivalent of the remaining credit count at $0.10. This is not a purchased-dollar balance when free or promotional credits may be included.',
+      },
+    },
+    {
+      sample: true,
+      member: { live_overlay: true, prepaid_credits: 12 },
+      this_period: {
+        ai_usage_count: 3,
+        sms_segments: 1,
+        equivalent_cost_usd: '0.18',
+        period_days: 7,
+        source: 'usage_events',
+      },
+      prepaid_balance_label: 'Display equivalent of the remaining credit count at $0.10. This is not a purchased-dollar balance when free or promotional credits may be included.',
+    },
+    {}
+  );
+  assert.equal(mapped.sample, false);
+  assert.equal(mapped.usage.sub, 'Last 7 days');
+  assert.equal(mapped.details.periodLabel, 'Last 7 days');
+  assert.equal(mapped.details.lastSeven, true);
+  assert.match(mapped.details.creditLabel, /not a purchased-dollar balance/);
+  assert.doesNotMatch(mapped.details.creditLabel, /purchased money/);
+  assert.equal(mapped.credits.value, '12');
 });
