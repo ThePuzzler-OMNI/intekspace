@@ -8,6 +8,12 @@
  *   hub /api/kingdom/handoff/start|verify|signout
  *   nav words "Sign in" / "Sign out"
  *
+ * Membership preview (flag OMNI_MEMBERSHIP_PREVIEW, off by default):
+ *   signed-in members get a "My usage" link to the shared hub view
+ *   PROFILE_URL + "#my-usage". Production hosts never enable the flag.
+ *   Local review: http://127.0.0.1:<port>/?OMNI_MEMBERSHIP_PREVIEW=1
+ *   This script never calls the live membership-preview API and never writes.
+ *
  * No token is written to the DOM, storage, or the console.
  */
 (function () {
@@ -20,10 +26,20 @@
   var HUB = 'https://onemissionnetworkandinstitute.org';
   var SESSION_KEY = 'omni_kingdom_session';
   var PROFILE_URL = HUB + '/profile.html';
+  var USAGE_URL = PROFILE_URL + '#my-usage';
   var VERIFY_URL = HUB + '/api/kingdom/handoff/verify';
   var FOURTEEN_DAYS = 14 * 24 * 60 * 60 * 1000;
   var SIGN_IN = 'Sign in';
   var SIGN_OUT = 'Sign out';
+  var MY_USAGE = 'My usage';
+  var PREVIEW_FLAG = 'OMNI_MEMBERSHIP_PREVIEW';
+  var PRODUCTION_HOSTS = {
+    'intekspace.com': true,
+    'www.intekspace.com': true,
+    'intekspace.vercel.app': true,
+    'intekspace-intekspace.vercel.app': true,
+    'intekspace-git-main-intekspace.vercel.app': true
+  };
 
   var memorySession = null;
   var painting = false;
@@ -51,6 +67,50 @@
 
   function currentReturnUrl() {
     return location.origin + location.pathname + location.search;
+  }
+
+  function hostName() {
+    return String(location.hostname || '').toLowerCase();
+  }
+
+  function isProductionHost(host) {
+    return !!PRODUCTION_HOSTS[host];
+  }
+
+  function isLocalReviewHost(host) {
+    if (host === 'localhost' || host === '127.0.0.1' || host === '[::1]') return true;
+    if (host.slice(-11) === '.vercel.app' && !isProductionHost(host)) return true;
+    return false;
+  }
+
+  function flagValue(raw) {
+    var v = String(raw || '').toLowerCase();
+    if (v === '1' || v === 'true' || v === 'yes' || v === 'on') return true;
+    if (v === '0' || v === 'false' || v === 'no' || v === 'off') return false;
+    return null;
+  }
+
+  function queryFlag() {
+    try {
+      return new URLSearchParams(location.search || '').get(PREVIEW_FLAG);
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function previewEnabled() {
+    var host = hostName();
+    if (isProductionHost(host) || !isLocalReviewHost(host)) return false;
+    var asked = flagValue(queryFlag());
+    try {
+      if (asked === true) sessionStorage.setItem(PREVIEW_FLAG, '1');
+      if (asked === false) sessionStorage.removeItem(PREVIEW_FLAG);
+      if (asked === true) return true;
+      if (asked === false) return false;
+      return sessionStorage.getItem(PREVIEW_FLAG) === '1';
+    } catch (e2) {
+      return asked === true;
+    }
   }
 
   function signInUrl() {
@@ -292,6 +352,9 @@
         if (session.name && session.name !== label) profile.title = session.name;
         nav.appendChild(profile);
       }
+      if (previewEnabled()) {
+        nav.appendChild(link('omni-kingdom-usage', USAGE_URL, MY_USAGE));
+      }
       var out = link('omni-kingdom-action', signOutUrl(), SIGN_OUT);
       out.addEventListener('click', function () { clearSession(); });
       nav.appendChild(out);
@@ -351,7 +414,10 @@
     clearSession: clearSession,
     ready: Promise.resolve(null),
     SESSION_KEY: SESSION_KEY,
-    HUB: HUB
+    HUB: HUB,
+    PROFILE_URL: PROFILE_URL,
+    USAGE_URL: USAGE_URL,
+    previewEnabled: previewEnabled
   };
 
   function boot() {

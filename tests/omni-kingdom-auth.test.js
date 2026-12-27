@@ -285,7 +285,14 @@ function memoryStorage(seed) {
 
 function makeLocation(href) {
   const u = new URL(href);
-  const loc = { origin: u.origin, pathname: u.pathname, search: u.search, hash: u.hash };
+  const loc = {
+    origin: u.origin,
+    hostname: u.hostname,
+    host: u.host,
+    pathname: u.pathname,
+    search: u.search,
+    hash: u.hash,
+  };
   Object.defineProperty(loc, 'href', {
     get() {
       return loc.origin + loc.pathname + loc.search + loc.hash;
@@ -320,6 +327,7 @@ function load(options) {
   if (options.build) options.build(doc);
   const loc = makeLocation(href);
   const storage = memoryStorage(options.storage);
+  const session = memoryStorage(options.sessionStorage);
   const fetchCalls = [];
   const logs = [];
   const sandbox = {
@@ -353,6 +361,7 @@ function load(options) {
     },
     document: doc,
     localStorage: storage,
+    sessionStorage: session,
     location: loc,
     history: {
       state: null,
@@ -378,7 +387,7 @@ function load(options) {
   sandbox.globalThis = sandbox;
   vm.createContext(sandbox);
   vm.runInContext(scriptSource, sandbox, { filename: 'omni-kingdom-auth.js' });
-  return { sandbox, document: doc, loc, storage, fetchCalls, logs };
+  return { sandbox, document: doc, loc, storage, session, fetchCalls, logs };
 }
 
 function authNav(doc) {
@@ -719,4 +728,102 @@ test('every html page loads kingdom auth, and /forge/mirror is served here', () 
 test('handoff verify uses a CORS-simple text/plain JSON body', () => {
   assert.match(scriptSource, /Content-Type': 'text\/plain'/);
   assert.doesNotMatch(scriptSource, /Content-Type': 'application\/json'/);
+});
+
+function signedInHeader(doc) {
+  const header = el(doc, 'header');
+  const actions = el(doc, 'div', { class: 'net-actions' });
+  actions.appendChild(el(doc, 'button', { id: 'net-nav-toggle', class: 'net-nav-toggle' }));
+  header.appendChild(actions);
+  doc.body.appendChild(header);
+}
+
+const signedInSession = [[
+  'omni_kingdom_session',
+  JSON.stringify({ name: 'Tim Harpster', prov: 'google', exp_local: Date.now() + 60_000 }),
+]];
+
+test('membership preview stays off on production even with the flag query', () => {
+  const { document: doc, sandbox, fetchCalls } = load({
+    href: 'https://intekspace.com/education?OMNI_MEMBERSHIP_PREVIEW=1',
+    storage: signedInSession,
+    build: signedInHeader,
+  });
+  assert.equal(sandbox.omniKingdomAuth.previewEnabled(), false);
+  assert.deepEqual(anchorText(authNav(doc)), ['Tim', 'Sign out']);
+  assert.equal(authNav(doc).querySelectorAll('a')[0].getAttribute('href'), HUB + '/profile.html');
+  assert.equal(fetchCalls.length, 0);
+});
+
+test('local flag off keeps the signed-in profile handoff unchanged', () => {
+  const { document: doc, sandbox } = load({
+    href: 'http://127.0.0.1:5500/education',
+    storage: signedInSession,
+    build: signedInHeader,
+  });
+  assert.equal(sandbox.omniKingdomAuth.previewEnabled(), false);
+  assert.deepEqual(anchorText(authNav(doc)), ['Tim', 'Sign out']);
+  assert.equal(sandbox.omniKingdomAuth.USAGE_URL, HUB + '/profile.html#my-usage');
+});
+
+test('local flag on adds My usage for a signed-in member and keeps Sign out', () => {
+  const { document: doc, sandbox, session, fetchCalls } = load({
+    href: 'http://127.0.0.1:5500/forge/mirror?door=intek&OMNI_MEMBERSHIP_PREVIEW=1',
+    storage: signedInSession,
+    build(doc) {
+      const header = el(doc, 'header');
+      header.appendChild(el(doc, 'div', {}, ['OMNI Mirror']));
+      header.appendChild(el(doc, 'div', { class: 'chip-row' }));
+      doc.body.appendChild(header);
+    },
+  });
+  assert.equal(sandbox.omniKingdomAuth.previewEnabled(), true);
+  assert.equal(session.getItem('OMNI_MEMBERSHIP_PREVIEW'), '1');
+  const links = authNav(doc).querySelectorAll('a');
+  assert.deepEqual(links.map((a) => a.textContent), ['Tim', 'My usage', 'Sign out']);
+  assert.equal(links[0].getAttribute('href'), HUB + '/profile.html');
+  assert.equal(links[1].getAttribute('href'), HUB + '/profile.html#my-usage');
+  assert.equal(
+    links[2].getAttribute('href'),
+    HUB + '/api/kingdom/handoff/signout?return=' + encodeURIComponent('http://127.0.0.1:5500/forge/mirror?door=intek&OMNI_MEMBERSHIP_PREVIEW=1')
+  );
+  assert.equal(fetchCalls.length, 0);
+});
+
+test('signed-out local preview still shows only Sign in', () => {
+  const { document: doc } = load({
+    href: 'http://localhost:5500/?OMNI_MEMBERSHIP_PREVIEW=1',
+    build: signedInHeader,
+  });
+  assert.deepEqual(anchorText(authNav(doc)), ['Sign in']);
+});
+
+test('preview flag persists for local review and stays off when turned back off', () => {
+  const on = load({
+    href: 'http://127.0.0.1:5500/projects',
+    storage: signedInSession,
+    sessionStorage: [['OMNI_MEMBERSHIP_PREVIEW', '1']],
+    build: signedInHeader,
+  });
+  assert.equal(on.sandbox.omniKingdomAuth.previewEnabled(), true);
+  assert.deepEqual(anchorText(authNav(on.document)), ['Tim', 'My usage', 'Sign out']);
+
+  const off = load({
+    href: 'http://127.0.0.1:5500/projects?OMNI_MEMBERSHIP_PREVIEW=0',
+    storage: signedInSession,
+    sessionStorage: [['OMNI_MEMBERSHIP_PREVIEW', '1']],
+    build: signedInHeader,
+  });
+  assert.equal(off.sandbox.omniKingdomAuth.previewEnabled(), false);
+  assert.equal(off.session.getItem('OMNI_MEMBERSHIP_PREVIEW'), null);
+  assert.deepEqual(anchorText(authNav(off.document)), ['Tim', 'Sign out']);
+});
+
+test('preview flag does not call membership-preview APIs or embed secrets', () => {
+  assert.doesNotMatch(scriptSource, /\/api\/membership-preview/);
+  assert.doesNotMatch(scriptSource, /X-OMNI-Admin-Secret/);
+  assert.doesNotMatch(scriptSource, /OMNI_ADMIN_SECRET/);
+  assert.doesNotMatch(scriptSource, /azurewebsites\.net/);
+  assert.match(scriptSource, /PROFILE_URL \+ '#my-usage'/);
+  assert.match(scriptSource, /My usage/);
 });
