@@ -766,7 +766,7 @@ test('local flag off keeps the signed-in profile handoff unchanged', () => {
   assert.equal(sandbox.omniKingdomAuth.USAGE_URL, HUB + '/profile.html#my-usage');
 });
 
-test('local flag on adds My usage for a signed-in member and keeps Sign out', () => {
+test('local flag on keeps Sign out and does not add a My usage nav link', () => {
   const { document: doc, sandbox, session, fetchCalls } = load({
     href: 'http://127.0.0.1:5500/forge/mirror?door=intek&OMNI_MEMBERSHIP_PREVIEW=1',
     storage: signedInSession,
@@ -780,11 +780,10 @@ test('local flag on adds My usage for a signed-in member and keeps Sign out', ()
   assert.equal(sandbox.omniKingdomAuth.previewEnabled(), true);
   assert.equal(session.getItem('OMNI_MEMBERSHIP_PREVIEW'), '1');
   const links = authNav(doc).querySelectorAll('a');
-  assert.deepEqual(links.map((a) => a.textContent), ['Tim', 'My usage', 'Sign out']);
+  assert.deepEqual(links.map((a) => a.textContent), ['Tim', 'Sign out']);
   assert.equal(links[0].getAttribute('href'), HUB + '/profile.html');
-  assert.equal(links[1].getAttribute('href'), HUB + '/profile.html#my-usage');
   assert.equal(
-    links[2].getAttribute('href'),
+    links[1].getAttribute('href'),
     HUB + '/api/kingdom/handoff/signout?return=' + encodeURIComponent('http://127.0.0.1:5500/forge/mirror?door=intek&OMNI_MEMBERSHIP_PREVIEW=1')
   );
   assert.equal(fetchCalls.length, 0);
@@ -806,7 +805,7 @@ test('preview flag persists for local review and stays off when turned back off'
     build: signedInHeader,
   });
   assert.equal(on.sandbox.omniKingdomAuth.previewEnabled(), true);
-  assert.deepEqual(anchorText(authNav(on.document)), ['Tim', 'My usage', 'Sign out']);
+  assert.deepEqual(anchorText(authNav(on.document)), ['Tim', 'Sign out']);
 
   const off = load({
     href: 'http://127.0.0.1:5500/projects?OMNI_MEMBERSHIP_PREVIEW=0',
@@ -819,11 +818,10 @@ test('preview flag persists for local review and stays off when turned back off'
   assert.deepEqual(anchorText(authNav(off.document)), ['Tim', 'Sign out']);
 });
 
-test('preview flag does not call membership-preview APIs or embed secrets', () => {
-  assert.doesNotMatch(scriptSource, /\/api\/membership-preview/);
+test('preview flag does not embed secrets and keeps the hub usage history link', () => {
   assert.doesNotMatch(scriptSource, /X-OMNI-Admin-Secret/);
   assert.doesNotMatch(scriptSource, /OMNI_ADMIN_SECRET/);
-  assert.doesNotMatch(scriptSource, /azurewebsites\.net/);
   assert.match(scriptSource, /PROFILE_URL \+ '#my-usage'/);
-  assert.match(scriptSource, /My usage/);
+  assert.match(scriptSource, /omni-membership-status\.js/);
+  assert.match(scriptSource, /exchangeMemberSession/);
 });

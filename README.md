@@ -86,16 +86,16 @@ Used by Education apply. See `Grok/docs/FORM_VALIDATE.md`.
 
 ## Membership preview (local review)
 
-The shared hub membership and usage view is behind `OMNI_MEMBERSHIP_PREVIEW`, which stays off by default. Production hosts ignore the flag.
+The membership status bar is behind `OMNI_MEMBERSHIP_PREVIEW`, which stays off by default. Production hosts ignore the flag.
 
-To review the signed-in **My usage** link locally:
+To review the bar with labeled sample data:
 
 1. Serve this folder, for example `python3 -m http.server 5500`.
-2. Open `http://127.0.0.1:5500/?OMNI_MEMBERSHIP_PREVIEW=1`.
+2. Open `http://127.0.0.1:5500/?OMNI_MEMBERSHIP_PREVIEW=1&OMNI_MEMBERSHIP_SAMPLE=1`.
 3. Sign in with the existing One Mission handoff, or seed a display-only `omni_kingdom_session` in localStorage.
-4. The account nav keeps the profile name and **Sign out**, and adds **My usage** to `https://onemissionnetworkandinstitute.org/profile.html#my-usage`.
+4. Desktop shows a slim bar under the existing nav. Phone shows a compact bar at the bottom. Tap an icon for details, including **View usage history**.
 
-Turn the preview off with `?OMNI_MEMBERSHIP_PREVIEW=0`. This site does not call the membership-preview API and does not write live member data.
+Without `OMNI_MEMBERSHIP_SAMPLE=1`, a signed-in review session asks the hub for a member preview session and then reads `/api/membership-preview/me` and `/me/usage`. If that data is unavailable, the bar shows Unavailable rather than invented zeros. Turn the preview off with `?OMNI_MEMBERSHIP_PREVIEW=0`. The Soul Time Mirror keeps its own controls and does not show the status bar.
 
 ## Deploy
 

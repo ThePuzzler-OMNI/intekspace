@@ -9,10 +9,11 @@
  *   nav words "Sign in" / "Sign out"
  *
  * Membership preview (flag OMNI_MEMBERSHIP_PREVIEW, off by default):
- *   signed-in members get a "My usage" link to the shared hub view
- *   PROFILE_URL + "#my-usage". Production hosts never enable the flag.
- *   Local review: http://127.0.0.1:<port>/?OMNI_MEMBERSHIP_PREVIEW=1
- *   This script never calls the live membership-preview API and never writes.
+ *   signed-in members get the status bar from omni-membership-status.js.
+ *   Full usage history stays at PROFILE_URL + "#my-usage".
+ *   Production hosts never enable the flag.
+ *   Local review: http://127.0.0.1:5500/?OMNI_MEMBERSHIP_PREVIEW=1&OMNI_MEMBERSHIP_SAMPLE=1
+ *   Flag off makes no preview requests.
  *
  * No token is written to the DOM, storage, or the console.
  */
@@ -31,8 +32,8 @@
   var FOURTEEN_DAYS = 14 * 24 * 60 * 60 * 1000;
   var SIGN_IN = 'Sign in';
   var SIGN_OUT = 'Sign out';
-  var MY_USAGE = 'My usage';
   var PREVIEW_FLAG = 'OMNI_MEMBERSHIP_PREVIEW';
+  var PREVIEW_SESSION_KEY = 'omni_membership_preview_session';
   var PRODUCTION_HOSTS = {
     'intekspace.com': true,
     'www.intekspace.com': true,
@@ -191,9 +192,70 @@
     try { localStorage.setItem(SESSION_KEY, JSON.stringify(session)); } catch (e) {}
   }
 
+  function clearPreviewSession() {
+    try { sessionStorage.removeItem(PREVIEW_SESSION_KEY); } catch (e) {}
+    try {
+      if (window.omniMembershipStatus && typeof window.omniMembershipStatus.clearPreviewSession === 'function') {
+        window.omniMembershipStatus.clearPreviewSession();
+      }
+    } catch (e2) {}
+  }
+
   function clearSession() {
     memorySession = null;
     try { localStorage.removeItem(SESSION_KEY); } catch (e) {}
+    clearPreviewSession();
+  }
+
+  function statusSrc() {
+    if (typeof document.getElementsByTagName === 'function') {
+      var scripts = document.getElementsByTagName('script');
+      for (var i = scripts.length - 1; i >= 0; i--) {
+        var src = scripts[i].getAttribute('src') || '';
+        if (src.indexOf('omni-kingdom-auth.js') !== -1) {
+          return src.replace(/omni-kingdom-auth\.js(?:\?.*)?$/, 'omni-membership-status.js');
+        }
+      }
+    }
+    return '/js/omni-membership-status.js';
+  }
+
+  function refreshStatus() {
+    if (!previewEnabled()) {
+      try {
+        if (window.omniMembershipStatus && window.omniMembershipStatus.hide) window.omniMembershipStatus.hide();
+      } catch (e) {}
+      return;
+    }
+    if (window.omniMembershipStatus && typeof window.omniMembershipStatus.refresh === 'function') {
+      window.omniMembershipStatus.refresh();
+      return;
+    }
+    if (document.querySelector && document.querySelector('script[src*="omni-membership-status.js"]')) return;
+    if (!document.createElement || !document.head) return;
+    var s = document.createElement('script');
+    s.src = statusSrc();
+    s.async = false;
+    document.head.appendChild(s);
+  }
+
+  function exchangeMemberSession(token) {
+    if (!previewEnabled() || !token) return Promise.resolve(null);
+    if (window.omniMembershipStatus && typeof window.omniMembershipStatus.exchangeHandoff === 'function') {
+      return window.omniMembershipStatus.exchangeHandoff(token);
+    }
+    return new Promise(function (resolve) {
+      var s = document.createElement('script');
+      s.src = statusSrc();
+      s.async = false;
+      s.onload = function () {
+        if (window.omniMembershipStatus && window.omniMembershipStatus.exchangeHandoff) {
+          window.omniMembershipStatus.exchangeHandoff(token).then(resolve, function () { resolve(null); });
+        } else resolve(null);
+      };
+      s.onerror = function () { resolve(null); };
+      document.head.appendChild(s);
+    });
   }
 
   function shortName(name) {
@@ -229,6 +291,7 @@
       return Promise.resolve({ ok: false, error: err });
     }
     if (!token) return Promise.resolve(null);
+    var memberExchange = previewEnabled() ? exchangeMemberSession(token) : Promise.resolve(null);
     return verify(token).then(function (body) {
       if (body && body.ok === true) {
         writeSession({
@@ -237,13 +300,25 @@
           exp_local: Date.now() + FOURTEEN_DAYS
         });
       }
-      stripHandoffHash();
-      paint();
-      return body || { ok: false };
+      return memberExchange.then(function () {
+        stripHandoffHash();
+        paint();
+        return body || { ok: false };
+      }, function () {
+        stripHandoffHash();
+        paint();
+        return body || { ok: false };
+      });
     }, function () {
-      stripHandoffHash();
-      paint();
-      return { ok: false };
+      return memberExchange.then(function () {
+        stripHandoffHash();
+        paint();
+        return { ok: false };
+      }, function () {
+        stripHandoffHash();
+        paint();
+        return { ok: false };
+      });
     });
   }
 
@@ -352,9 +427,6 @@
         if (session.name && session.name !== label) profile.title = session.name;
         nav.appendChild(profile);
       }
-      if (previewEnabled()) {
-        nav.appendChild(link('omni-kingdom-usage', USAGE_URL, MY_USAGE));
-      }
       var out = link('omni-kingdom-action', signOutUrl(), SIGN_OUT);
       out.addEventListener('click', function () { clearSession(); });
       nav.appendChild(out);
@@ -380,6 +452,7 @@
       place(nav, slot);
       render(nav, readSession());
       dropEmptyBar();
+      refreshStatus();
     } finally {
       painting = false;
     }
@@ -417,7 +490,8 @@
     HUB: HUB,
     PROFILE_URL: PROFILE_URL,
     USAGE_URL: USAGE_URL,
-    previewEnabled: previewEnabled
+    previewEnabled: previewEnabled,
+    clearPreviewSession: clearPreviewSession
   };
 
   function boot() {

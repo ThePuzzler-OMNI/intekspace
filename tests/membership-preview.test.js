@@ -77,13 +77,18 @@ test('site registry nav still includes Join and the existing primary links', () 
 
 test('preview stays a hub link and does not add Stripe, payments, or live writes', () => {
   const auth = fs.readFileSync(path.join(root, 'js/omni-kingdom-auth.js'), 'utf8');
+  const status = fs.readFileSync(path.join(root, 'js/omni-membership-status.js'), 'utf8');
   const chrome = fs.readFileSync(path.join(root, 'js/site-chrome.js'), 'utf8');
   const vercel = fs.readFileSync(path.join(root, 'vercel.json'), 'utf8');
   assert.match(auth, /profile\.html#my-usage|PROFILE_URL \+ '#my-usage'/);
   assert.doesNotMatch(auth, /stripe/i);
-  assert.doesNotMatch(auth, /\/api\/membership-preview/);
+  assert.doesNotMatch(status, /\/api\/membership-preview\/me\/usage\/record/);
+  assert.doesNotMatch(status, /X-OMNI-Admin-Secret/);
+  assert.match(status, /\/api\/membership-preview\/me/);
+  assert.match(status, /\/api\/membership-preview\/me\/usage/);
+  assert.match(status, /\/api\/kingdom\/handoff\/member-session/);
   assert.doesNotMatch(chrome, /My usage/);
-  assert.doesNotMatch(vercel, /membership-preview/);
+  assert.match(vercel, /onemission-omni-chat\.azurewebsites\.net/);
   assert.match(auth, /Sign in/);
   assert.match(auth, /Sign out/);
   assert.match(auth, /HUB \+ '\/profile.html'/);
