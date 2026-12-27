@@ -144,6 +144,8 @@ test('status bar skips the Soul Time Mirror and never records usage', () => {
 test('allowance details include the thin progress meter and mobile keeps companion doors reachable', () => {
   assert.match(source, /kind === 'allowance' && view.allowance && view.allowance.meter != null/);
   assert.match(source, /omni-status-doors/);
+  assert.match(source, /omni-status-dock/);
+  assert.match(source, /background:#0b1424/);
   assert.match(source, /body\.omni-status-on \.companion-bar\{display:none !important;\}/);
   assert.match(source, />Sample</);
 });

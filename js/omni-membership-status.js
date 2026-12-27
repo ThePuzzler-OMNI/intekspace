@@ -363,6 +363,7 @@
     '.omni-status-panel .omni-status-meter{height:0.38rem;margin:0 0 0.75rem;}' +
     '.omni-status-doors{display:none;}' +
     '.omni-status-sample-badge{display:none;}' +
+    '.omni-status-dock{display:contents;}' +
     '.omni-status-panel dl{margin:0;}' +
     '.omni-status-panel dl div{display:flex;justify-content:space-between;gap:0.75rem;padding:0.38rem 0;border-top:1px solid rgba(255,255,255,0.06);font-size:0.82rem;}' +
     '.omni-status-panel dt{color:#9aadc8;}' +
@@ -372,22 +373,22 @@
     '.omni-status-note{margin:0.7rem 0 0;color:#c5d0e2;font-size:0.78rem;line-height:1.4;}' +
     '@media (min-width:768px){.omni-status-desktop{display:block;position:relative;}}' +
     '@media (max-width:767px){' +
-    '.omni-status-mobile{display:block;position:fixed;left:0.55rem;right:0.55rem;bottom:calc(0.4rem + env(safe-area-inset-bottom,0px));z-index:45;}' +
+    '.omni-status-mobile{display:block;position:fixed;left:0;right:0;bottom:0;z-index:45;padding:0.28rem 0.55rem calc(0.4rem + env(safe-area-inset-bottom,0px));background:#070b14;}' +
     'body.omni-status-on .companion-bar{display:none !important;}' +
-    '.omni-status-mobile .omni-status-pill{width:100%;margin:0;border-radius:1.05rem;padding:0.28rem 0.3rem;}' +
-    '.omni-status-mobile .omni-status-item{flex-direction:column;align-items:center;text-align:center;gap:0.12rem;padding:0.32rem 0.1rem;}' +
+    '.omni-status-dock{display:flex;flex-direction:column;gap:0.28rem;padding:0.38rem 0.42rem 0.42rem;border:1px solid rgba(100,150,220,0.28);border-radius:1.1rem;background:#0b1424;box-shadow:0 12px 28px rgba(0,0,0,0.42);}' +
+    '.omni-status-mobile .omni-status-pill{width:100%;margin:0;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;}' +
+    '.omni-status-mobile .omni-status-item{flex-direction:column;align-items:center;text-align:center;gap:0.12rem;padding:0.28rem 0.1rem;}' +
     '.omni-status-mobile .omni-status-copy{align-items:center;}' +
-    '.omni-status-mobile{position:fixed;}' +
     '.omni-status-mobile .omni-status-sample{display:none;}' +
-    '.omni-status-sample-badge{display:block;position:absolute;top:-0.15rem;right:0.55rem;font-size:0.55rem;letter-spacing:0.04em;color:#8ea0b8;}' +
-    '.omni-status-doors{display:flex;justify-content:center;gap:0.4rem;margin-top:0.32rem;}' +
-    '.omni-status-doors a{display:inline-flex;align-items:center;justify-content:center;min-height:32px;padding:0.2rem 0.7rem;border-radius:999px;border:1px solid rgba(212,176,86,0.4);background:rgba(10,18,34,0.92);color:#eaf0fa;text-decoration:none;font-size:0.72rem;font-weight:650;}' +
-    'body.omni-status-on{padding-bottom:calc(5.4rem + env(safe-area-inset-bottom,0px));}' +
-    'body.omni-status-on.has-companion-bar{padding-bottom:calc(8.2rem + env(safe-area-inset-bottom,0px));}' +
-    'body.omni-status-on #omni-fb-btn{bottom:calc(6.1rem + env(safe-area-inset-bottom,0px));}' +
-    'body.omni-status-on.has-companion-bar #omni-fb-btn{bottom:calc(8.5rem + env(safe-area-inset-bottom,0px));}' +
+    '.omni-status-sample-badge{display:block;margin:0;padding:0 0.28rem;font-size:0.68rem;line-height:1.2;letter-spacing:0.04em;color:#c5d0e2;text-align:right;}' +
+    '.omni-status-doors{display:flex;justify-content:center;gap:0.4rem;margin:0;padding-top:0.28rem;border-top:1px solid rgba(100,150,220,0.16);}' +
+    '.omni-status-doors a{display:inline-flex;align-items:center;justify-content:center;min-height:32px;padding:0.2rem 0.75rem;border-radius:999px;border:1px solid rgba(212,176,86,0.45);background:#132033;color:#eaf0fa;text-decoration:none;font-size:0.72rem;font-weight:650;}' +
+    'body.omni-status-on{padding-bottom:calc(6.8rem + env(safe-area-inset-bottom,0px));}' +
+    'body.omni-status-on.has-companion-bar{padding-bottom:calc(9.6rem + env(safe-area-inset-bottom,0px));}' +
+    'body.omni-status-on #omni-fb-btn{bottom:calc(7.2rem + env(safe-area-inset-bottom,0px));}' +
+    'body.omni-status-on.has-companion-bar #omni-fb-btn{bottom:calc(9.8rem + env(safe-area-inset-bottom,0px));}' +
     'body.omni-status-open #omni-fb-btn{visibility:hidden;}' +
-    '.omni-status-panel.sheet{left:0.55rem;right:0.55rem;width:auto;bottom:calc(100% + 0.4rem);}' +
+    '.omni-status-panel.sheet{left:0.55rem;right:0.55rem;width:auto;bottom:calc(100% + 0.15rem);}' +
     '}';
 
   function ensureCss() {
@@ -467,9 +468,11 @@
 
   function mobileHtml(view) {
     return (
-      (view.sample ? '<span class="omni-status-sample-badge">Sample</span>' : '') +
+      '<div class="omni-status-dock">' +
+      (view.sample ? '<p class="omni-status-sample-badge">Sample</p>' : '') +
       barHtml(view).replace(/<p class="omni-status-sample">Sample<\/p>/, '') +
-      companionDoorsHtml()
+      companionDoorsHtml() +
+      '</div>'
     );
   }
 
